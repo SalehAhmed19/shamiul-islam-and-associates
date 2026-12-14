@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, CheckCircle2, Loader2, Save, Send, Youtube } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Loader2, Save, Send } from "lucide-react";
 import toast from "react-hot-toast";
 import TipTap from "@/components/ui/TextEditor/TipTap";
-import { options as categoryOptions } from "@/data/blogsCategory";
 import type { ContentStatus } from "@/Interfaces/blogsInterface";
-import { apiError, blogApi, type BlogPayload } from "./adminApi";
+import { apiError, newsApi, type NewsPayload } from "./adminApi";
 import {
   ErrorBox,
   Loading,
@@ -21,21 +20,19 @@ import {
   labelCls,
   slugPreview,
   toDateInputValue,
-  youtubeId,
-  youtubeThumbnailAsImage,
   type ImageValue,
 } from "./adminUi";
 
 /*
- * BlogEditor — create (/dashboard-v2/blogs/new) + edit
- * (/dashboard-v2/blogs/edit/:id). Reuses the existing TipTap editor
- * (props: description: string, onChange: (html: string) => void).
- * Draft save, publish, and 3s-debounced autosave after the first save.
+ * NewsEditor — create (/dashboard/secure/admin-panel/news/new) + edit
+ * (/dashboard/secure/admin-panel/news/edit/:id). Same flow as BlogEditor minus
+ * category / relatedVideoLink / YouTube thumbnail. Reuses the
+ * existing TipTap editor (description + onChange props).
  */
 
 const DEFAULT_AUTHOR = "অ্যাড. সামিউল ইসলাম প্রিন্স";
 
-export default function BlogEditor() {
+export default function NewsEditor() {
   const { id: routeId } = useParams();
   const navigate = useNavigate();
 
@@ -44,65 +41,56 @@ export default function BlogEditor() {
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const [title, setTitle] = useState("");
-  const [category, setCategory] = useState("");
   const [author, setAuthor] = useState(DEFAULT_AUTHOR);
   const [dateInput, setDateInput] = useState(toDateInputValue());
-  const [relatedVideoLink, setRelatedVideoLink] = useState("");
   const [content, setContent] = useState("");
   const [image, setImage] = useState<ImageValue>(null);
   const [status, setStatus] = useState<ContentStatus>("draft");
   const [slug, setSlug] = useState("");
 
   const [saving, setSaving] = useState(false);
-  const [ytBusy, setYtBusy] = useState(false);
   const [lastSaved, setLastSaved] = useState<string | null>(null);
   const savedSnapshot = useRef<string | null>(null);
   const savingRef = useRef(false);
 
   const payload = useCallback(
-    (nextStatus: ContentStatus): BlogPayload => ({
+    (nextStatus: ContentStatus): NewsPayload => ({
       title: title.trim(),
-      category,
       date: fromDateInputValue(dateInput),
       author: author.trim(),
       image,
-      relatedVideoLink: relatedVideoLink.trim(),
       content,
       status: nextStatus,
     }),
-    [title, category, dateInput, author, image, relatedVideoLink, content],
+    [title, dateInput, author, image, content],
   );
 
-  /* Load existing blog for edit mode */
+  /* Load existing item for edit mode */
   useEffect(() => {
     if (!routeId) return;
     let cancelled = false;
     (async () => {
       try {
-        const blog = await blogApi.getAdmin(routeId);
+        const item = await newsApi.getAdmin(routeId);
         if (cancelled) return;
-        setTitle(blog.title ?? "");
-        setCategory(blog.category ?? "");
-        setAuthor(blog.author || DEFAULT_AUTHOR);
-        setDateInput(toDateInputValue(blog.date));
-        setRelatedVideoLink(blog.relatedVideoLink ?? "");
-        setContent(blog.content ?? "");
-        setImage(blog.image ?? null);
-        setStatus(blog.status === "draft" ? "draft" : "published");
-        setSlug(blog.slug ?? "");
-        setLastSaved(blog.updatedAt ?? null);
+        setTitle(item.title ?? "");
+        setAuthor(item.author || DEFAULT_AUTHOR);
+        setDateInput(toDateInputValue(item.date));
+        setContent(item.content ?? "");
+        setImage(item.image ?? null);
+        setStatus(item.status === "draft" ? "draft" : "published");
+        setSlug(item.slug ?? "");
+        setLastSaved(item.updatedAt ?? null);
         savedSnapshot.current = JSON.stringify({
-          title: (blog.title ?? "").trim(),
-          category: blog.category ?? "",
-          date: fromDateInputValue(toDateInputValue(blog.date)),
-          author: (blog.author || DEFAULT_AUTHOR).trim(),
-          image: blog.image ?? null,
-          relatedVideoLink: (blog.relatedVideoLink ?? "").trim(),
-          content: blog.content ?? "",
-          status: blog.status === "draft" ? "draft" : "published",
-        } satisfies BlogPayload);
+          title: (item.title ?? "").trim(),
+          date: fromDateInputValue(toDateInputValue(item.date)),
+          author: (item.author || DEFAULT_AUTHOR).trim(),
+          image: item.image ?? null,
+          content: item.content ?? "",
+          status: item.status === "draft" ? "draft" : "published",
+        } satisfies NewsPayload);
       } catch (err) {
-        if (!cancelled) setLoadError(apiError(err, "ব্লগটি লোড করা যায়নি।"));
+        if (!cancelled) setLoadError(apiError(err, "নিউজটি লোড করা যায়নি।"));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -115,11 +103,7 @@ export default function BlogEditor() {
   const save = useCallback(
     async (nextStatus: ContentStatus, opts: { silent?: boolean } = {}): Promise<boolean> => {
       if (!title.trim()) {
-        if (!opts.silent) toast.error("ব্লগের শিরোনাম দিন।");
-        return false;
-      }
-      if (!category) {
-        if (!opts.silent) toast.error("ক্যাটাগরি বাছুন।");
+        if (!opts.silent) toast.error("নিউজের শিরোনাম দিন।");
         return false;
       }
       if (savingRef.current) return false;
@@ -127,12 +111,12 @@ export default function BlogEditor() {
       setSaving(true);
       const body = payload(nextStatus);
       try {
-        const saved = id ? await blogApi.update(id, body) : await blogApi.create(body);
+        const saved = id ? await newsApi.update(id, body) : await newsApi.create(body);
         const savedId = saved?._id ?? id;
         if (savedId && savedId !== id) {
           setId(savedId);
           // Update URL to the edit route without remounting the editor.
-          window.history.replaceState(null, "", `/dashboard-v2/blogs/edit/${savedId}`);
+          window.history.replaceState(null, "", `/dashboard/secure/admin-panel/news/edit/${savedId}`);
         }
         if (saved?.slug) setSlug(saved.slug);
         setStatus(nextStatus);
@@ -140,7 +124,7 @@ export default function BlogEditor() {
         savedSnapshot.current = JSON.stringify(body);
         if (!opts.silent) {
           toast.success(
-            nextStatus === "published" ? "ব্লগ প্রকাশিত হয়েছে।" : "খসড়া সেভ হয়েছে।",
+            nextStatus === "published" ? "নিউজ প্রকাশিত হয়েছে।" : "খসড়া সেভ হয়েছে।",
           );
         }
         return true;
@@ -152,7 +136,7 @@ export default function BlogEditor() {
         setSaving(false);
       }
     },
-    [id, payload, title, category],
+    [id, payload, title],
   );
 
   /* Autosave: 3s after the last change, only after the first save. */
@@ -169,56 +153,30 @@ export default function BlogEditor() {
   }, [id, dirty, saving, currentSnapshot, save, status]);
 
   const publish = async () => {
-    if (await save("published")) navigate("/dashboard-v2/blogs");
+    if (await save("published")) navigate("/dashboard/secure/admin-panel/news");
   };
 
-  const useYoutubeThumbnail = async () => {
-    const vid = youtubeId(relatedVideoLink.trim());
-    if (!vid) {
-      toast.error("আগে সঠিক YouTube ভিডিওর লিংক দিন।");
-      return;
-    }
-    setYtBusy(true);
-    try {
-      const img = await youtubeThumbnailAsImage(vid);
-      setImage(img);
-      toast.success(
-        img.public_id
-          ? "YouTube থাম্বনেইল সেট হয়েছে।"
-          : "YouTube থাম্বনেইল সরাসরি লিংক হিসেবে সেট হয়েছে।",
-      );
-    } catch {
-      toast.error("YouTube থাম্বনেইল আনা যায়নি।");
-    } finally {
-      setYtBusy(false);
-    }
-  };
-
-  if (loading) return <Loading text="ব্লগ লোড হচ্ছে…" />;
+  if (loading) return <Loading text="নিউজ লোড হচ্ছে…" />;
   if (loadError)
     return (
       <div>
         <ErrorBox message={loadError} onRetry={() => window.location.reload()} />
-        <Link to="/dashboard-v2/blogs" className={`${btnGhostCls} mt-4`}>
-          <ArrowLeft className="h-4 w-4" /> ব্লগের তালিকায় ফিরুন
+        <Link to="/dashboard/secure/admin-panel/news" className={`${btnGhostCls} mt-4`}>
+          <ArrowLeft className="h-4 w-4" /> নিউজের তালিকায় ফিরুন
         </Link>
       </div>
     );
 
-  const categoryChoices =
-    category && !categoryOptions.some((o) => o.value === category)
-      ? [{ title: category, value: category }, ...categoryOptions]
-      : categoryOptions;
   const shownSlug = slug || slugPreview(title);
 
   return (
     <div>
       <PageHead
-        title={id ? "ব্লগ সম্পাদনা" : "নতুন ব্লগ লিখুন"}
+        title={id ? "নিউজ সম্পাদনা" : "নতুন নিউজ লিখুন"}
         sub="লিখুন, খসড়া সেভ করুন, তারপর প্রকাশ করুন।"
         action={
-          <Link to="/dashboard-v2/blogs" className={btnGhostCls}>
-            <ArrowLeft className="h-4 w-4" /> সব ব্লগ
+          <Link to="/dashboard/secure/admin-panel/news" className={btnGhostCls}>
+            <ArrowLeft className="h-4 w-4" /> সব নিউজ
           </Link>
         }
       />
@@ -243,18 +201,18 @@ export default function BlogEditor() {
       <div className="grid items-start gap-5 xl:grid-cols-[1fr_320px]">
         {/* Main column */}
         <div className={`${cardCls} p-5 sm:p-6`}>
-          <label className={labelCls} htmlFor="blog-title">
+          <label className={labelCls} htmlFor="news-title">
             শিরোনাম *
           </label>
           <input
-            id="blog-title"
+            id="news-title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="ব্লগের শিরোনাম লিখুন…"
+            placeholder="নিউজের শিরোনাম লিখুন…"
             className="mb-2 w-full rounded-2xl border border-[#eae2d0] bg-white px-5 py-4 text-[22px] font-extrabold leading-[1.6] text-[#0b1220] outline-none transition focus:border-[#dbb671] focus:ring-4 focus:ring-[#dbb671]/20 placeholder:text-[#a3abbc]"
           />
           <p className="mb-5 break-all text-sm leading-[1.7] text-[#8a93a6]">
-            লিংক হবে: advprince.com/blogs/{shownSlug || "…"}
+            লিংক হবে: advprince.com/news/{shownSlug || "…"}
           </p>
 
           <label className={labelCls}>বিস্তারিত লেখা</label>
@@ -269,30 +227,11 @@ export default function BlogEditor() {
             <h2 className="mb-4 text-base font-extrabold leading-[1.6] text-[#0b1220]">প্রকাশের তথ্য</h2>
 
             <div className="mb-4">
-              <label className={labelCls} htmlFor="blog-category">
-                ক্যাটাগরি *
-              </label>
-              <select
-                id="blog-category"
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className={inputCls}
-              >
-                <option value="">ক্যাটাগরি বাছুন</option>
-                {categoryChoices.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.title}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="mb-4">
-              <label className={labelCls} htmlFor="blog-author">
+              <label className={labelCls} htmlFor="news-author">
                 লেখক
               </label>
               <input
-                id="blog-author"
+                id="news-author"
                 value={author}
                 onChange={(e) => setAuthor(e.target.value)}
                 className={inputCls}
@@ -300,11 +239,11 @@ export default function BlogEditor() {
             </div>
 
             <div className="mb-4">
-              <label className={labelCls} htmlFor="blog-date">
+              <label className={labelCls} htmlFor="news-date">
                 তারিখ
               </label>
               <input
-                id="blog-date"
+                id="news-date"
                 type="date"
                 value={dateInput}
                 onChange={(e) => setDateInput(e.target.value)}
@@ -312,35 +251,11 @@ export default function BlogEditor() {
               />
             </div>
 
-            <div>
-              <label className={labelCls} htmlFor="blog-video">
-                সম্পর্কিত YouTube ভিডিওর লিংক
-              </label>
-              <input
-                id="blog-video"
-                value={relatedVideoLink}
-                onChange={(e) => setRelatedVideoLink(e.target.value)}
-                placeholder="https://www.youtube.com/watch?v=…"
-                className={inputCls}
-              />
-            </div>
           </div>
 
           <div className={`${cardCls} p-5`}>
             <h2 className="mb-3 text-base font-extrabold leading-[1.6] text-[#0b1220]">থাম্বনেইল ছবি</h2>
             <ThumbnailField image={image} onChange={setImage} />
-            <button
-              type="button"
-              onClick={() => void useYoutubeThumbnail()}
-              disabled={ytBusy}
-              className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-[#e5b4ae] bg-[#fff5f3] px-4 py-2.5 font-extrabold leading-[1.6] text-[#b3261e] transition hover:bg-[#ffe9e5] disabled:opacity-60"
-            >
-              {ytBusy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Youtube className="h-5 w-5" />}
-              YouTube থাম্বনেইল ব্যবহার করুন
-            </button>
-            <p className="mt-2 text-[13px] leading-[1.65] text-[#8a93a6]">
-              উপরের ভিডিও লিংক থেকে ছবি এনে নিজেদের সার্ভারে (Cloudinary) তুলে রাখা হবে।
-            </p>
           </div>
 
           <div className={`${cardCls} p-5`}>

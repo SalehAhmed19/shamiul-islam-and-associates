@@ -113,7 +113,7 @@ export default function NewsManagement() {
         title="নিউজ ব্যবস্থাপনা"
         sub={`মোট ${bnNum(counts.all)}টি নিউজ · প্রকাশিত ${bnNum(counts.published)}টি · খসড়া ${bnNum(counts.draft)}টি`}
         action={
-          <Link to="/dashboard-v2/news/new" className={btnGoldCls}>
+          <Link to="/dashboard/secure/admin-panel/news/new" className={btnGoldCls}>
             <Plus className="h-5 w-5" /> নতুন নিউজ
           </Link>
         }
@@ -159,7 +159,7 @@ export default function NewsManagement() {
             title={news.length === 0 ? "এখনো কোনো নিউজ নেই" : "এই শর্তে কোনো নিউজ পাওয়া যায়নি"}
             sub={news.length === 0 ? "প্রথম নিউজটি লিখে প্রকাশ করুন।" : "খোঁজ বা ট্যাব বদলে দেখুন।"}
             action={
-              <Link to="/dashboard-v2/news/new" className={btnGoldCls}>
+              <Link to="/dashboard/secure/admin-panel/news/new" className={btnGoldCls}>
                 <Plus className="h-5 w-5" /> নতুন নিউজ লিখুন
               </Link>
             }
@@ -207,7 +207,7 @@ export default function NewsManagement() {
                   <td className="px-2 py-3">
                     <div className="flex flex-wrap justify-end gap-1.5">
                       {n._id ? (
-                        <Link to={`/dashboard-v2/news/edit/${n._id}`} className={btnSmallCls}>
+                        <Link to={`/dashboard/secure/admin-panel/news/edit/${n._id}`} className={btnSmallCls}>
                           <Pencil className="h-4 w-4" />
                           {n.status === "draft" ? "লেখা চালিয়ে যান" : "সম্পাদনা"}
                         </Link>

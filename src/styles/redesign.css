@@ -4,7 +4,7 @@
  * Tokens + `rd-` prefixed utilities ported from the approved demo
  * (law-firm-site/redesign-demo/index.html). EVERY selector is prefixed
  * `rd-` (or scoped under an `rd-` class) so nothing here can leak into
- * the dashboard / dashboardV2 styles. No global resets, no element
+ * the dashboard styles. No global resets, no element
  * selectors, no :root overrides of existing theme variables.
  *
  * Fonts: "Anek Bangla" is already loaded by src/index.css (first @import).

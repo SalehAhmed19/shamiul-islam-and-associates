@@ -5,7 +5,7 @@ import type { AssociatesInterface } from "@/Interfaces/AccociatesInterface";
 import type { ContactMessage } from "@/Interfaces/ContactInterface";
 
 /*
- * Admin API layer (dashboard-v2).
+ * Admin API layer (dashboard).
  *
  * Paths are RELATIVE to axiosSecure/axiosPublic baseURL
  * (import.meta.env.VITE_baseURL), exactly like the existing slices:
