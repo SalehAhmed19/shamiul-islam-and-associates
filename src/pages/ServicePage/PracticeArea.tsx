@@ -23,37 +23,67 @@ const DETAILS: Record<
     detailKey: "rd_service_civil_detail",
     detailDefault:
       "From land and property disputes to injunctions, declarations and money suits, we prepare your documents, evidence and strategy for every stage — trial court to the High Court Division.",
-    includes: ["Land & property disputes", "Injunctions", "Money suits", "Writ petitions"],
+    includes: [
+      "Land & property disputes",
+      "Injunctions",
+      "Money suits",
+      "Writ petitions",
+    ],
   },
   service_criminal_title: {
     detailKey: "rd_service_criminal_detail",
     detailDefault:
       "Strong, prepared defence at every stage: bail, trial, appeal and revision. We protect your rights from the first GD/FIR through to final judgment.",
-    includes: ["Bail & anticipatory bail", "Trial defence", "Appeals & revisions", "Quashment"],
+    includes: [
+      "Bail & anticipatory bail",
+      "Trial defence",
+      "Appeals & revisions",
+      "Quashment",
+    ],
   },
   service_family_title: {
     detailKey: "rd_service_family_detail",
     detailDefault:
       "Compassionate, discreet handling of divorce, dower (denmohor), maintenance, custody and inheritance — with mediation first wherever it protects your family.",
-    includes: ["Divorce & talaq notice", "Dower & maintenance", "Child custody", "Inheritance"],
+    includes: [
+      "Divorce & talaq notice",
+      "Dower & maintenance",
+      "Child custody",
+      "Inheritance",
+    ],
   },
   service_banking_title: {
     detailKey: "rd_service_banking_detail",
     detailDefault:
       "Loan recovery, Artha Rin Adalat matters, cheque dishonour (NI Act) cases and banking documentation — for both financial institutions and borrowers.",
-    includes: ["Artha Rin Adalat", "Cheque dishonour", "Loan documentation", "Recovery suits"],
+    includes: [
+      "Artha Rin Adalat",
+      "Cheque dishonour",
+      "Loan documentation",
+      "Recovery suits",
+    ],
   },
   service_corporate_title: {
     detailKey: "rd_service_corporate_detail",
     detailDefault:
       "Company formation, RJSC compliance, contracts, partnership deeds and commercial disputes — practical counsel that keeps your business moving.",
-    includes: ["Company formation", "RJSC compliance", "Contracts & deeds", "Commercial disputes"],
+    includes: [
+      "Company formation",
+      "RJSC compliance",
+      "Contracts & deeds",
+      "Commercial disputes",
+    ],
   },
   service_cyber_title: {
     detailKey: "rd_service_cyber_detail",
     detailDefault:
       "Online blackmail, hacking, digital fraud and false cyber cases: we help victims act fast and defend those wrongly accused, including clients abroad.",
-    includes: ["Online blackmail", "Hacking & fraud", "Digital evidence", "False-case defence"],
+    includes: [
+      "Online blackmail",
+      "Hacking & fraud",
+      "Digital evidence",
+      "False-case defence",
+    ],
   },
 };
 
@@ -66,7 +96,7 @@ export default function PracticeArea() {
         i18n.language === "bn" ? "font-bengali" : "font-english"
       }`}
     >
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+      <div className="px-5 mx-auto max-w-7xl sm:px-8">
         <SectionHeading
           align="center"
           eyebrow={t("practice_area_heading")}
@@ -102,7 +132,7 @@ export default function PracticeArea() {
                         src={service.icon}
                         alt=""
                         loading="lazy"
-                        className="relative h-28 w-28 object-contain transition-transform duration-500 group-hover:scale-110 sm:h-32 sm:w-32"
+                        className="relative object-contain transition-transform duration-500 h-28 w-28 brightness-0 invert opacity-90 group-hover:scale-110 sm:h-32 sm:w-32"
                       />
                     </div>
 
