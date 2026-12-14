@@ -1,381 +1,107 @@
-// import { motion } from "framer-motion";
-
-// // পার্টিকেল ইফেক্টের জন্য র‍্যান্ডম ডেটা
-// const particles = Array.from({ length: 25 }).map((_, i) => ({
-//   id: i,
-//   x: Math.random() * 100 - 50 + "%",
-//   y: Math.random() * 100 + "%",
-//   size: Math.random() * 3 + 1 + "px",
-//   duration: Math.random() * 5 + 6,
-//   delay: Math.random() * 3,
-// }));
-
-// export default function LawFirmLoader() {
-//   return (
-//     // BASE BACKGROUND: Deep Premium Midnight Navy
-//     <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center overflow-hidden bg-[#0A0F1A]">
-//       {/* AMBIENT AURORA MESH (Animated Background Glows) */}
-//       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-//         <motion.div
-//           animate={{
-//             x: ["0%", "-20%", "10%", "0%"],
-//             y: ["0%", "20%", "-10%", "0%"],
-//             scale: [1, 1.2, 0.9, 1],
-//           }}
-//           transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
-//           className="absolute -top-[20%] -right-[10%] w-[60vw] h-[60vw] rounded-full bg-[#dbb671]/10 blur-[120px]"
-//         />
-//         <motion.div
-//           animate={{
-//             x: ["0%", "20%", "-10%", "0%"],
-//             y: ["0%", "-20%", "10%", "0%"],
-//             scale: [1, 1.3, 1, 1],
-//           }}
-//           transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
-//           className="absolute -bottom-[20%] -left-[10%] w-[70vw] h-[70vw] rounded-full bg-[#1e3a8a]/15 blur-[150px]"
-//         />
-//       </div>
-
-//       {/* FLOATING GOLD PARTICLES */}
-//       <div className="absolute inset-0 pointer-events-none">
-//         {particles.map((particle) => (
-//           <motion.div
-//             key={particle.id}
-//             initial={{ y: particle.y, x: particle.x, opacity: 0 }}
-//             animate={{
-//               y: "-20%",
-//               opacity: [0, 0.8, 0],
-//             }}
-//             transition={{
-//               duration: particle.duration,
-//               repeat: Infinity,
-//               delay: particle.delay,
-//               ease: "linear",
-//             }}
-//             style={{
-//               position: "absolute",
-//               width: particle.size,
-//               height: particle.size,
-//               borderRadius: "50%",
-//               backgroundColor: "#dbb671",
-//               boxShadow: "0 0 6px 1px rgba(219, 182, 113, 0.4)",
-//               left: "50%",
-//               top: "0%",
-//             }}
-//           />
-//         ))}
-//       </div>
-
-//       {/* --- Main Content Wrapper --- */}
-//       <div className="relative z-10 flex flex-col items-center w-full">
-//         {/* --- Animated Scales of Justice --- */}
-//         <div className="relative flex items-center justify-center w-32 h-32 mb-8 sm:w-40 sm:h-40">
-//           <motion.div
-//             animate={{ scale: [0.9, 1.15, 0.9], opacity: [0.2, 0.4, 0.2] }}
-//             transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-//             className="absolute inset-0 rounded-full bg-[#dbb671] blur-[50px]"
-//           />
-
-//           <svg
-//             viewBox="0 0 64 64"
-//             fill="none"
-//             stroke="#dbb671"
-//             strokeWidth="2.5"
-//             strokeLinecap="round"
-//             strokeLinejoin="round"
-//             className="relative z-10 w-20 h-20 sm:w-24 sm:h-24 drop-shadow-[0_4px_12px_rgba(219,182,113,0.6)]"
-//           >
-//             <path d="M32 14 V56" />
-//             <path d="M22 56 H42" />
-//             <path d="M26 52 H38" />
-//             <path d="M29 14 H35" />
-//             <circle cx="32" cy="11" r="3.5" fill="#dbb671" />
-
-//             <motion.g
-//               animate={{ rotate: [-6, 6, -6] }}
-//               transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-//               style={{ originX: "32px", originY: "14px" }}
-//             >
-//               <line x1="12" y1="18" x2="52" y2="18" />
-//               <motion.g
-//                 animate={{ rotate: [6, -6, 6] }}
-//                 transition={{
-//                   duration: 4,
-//                   repeat: Infinity,
-//                   ease: "easeInOut",
-//                 }}
-//                 style={{ originX: "12px", originY: "18px" }}
-//               >
-//                 <line x1="12" y1="18" x2="6" y2="34" strokeWidth="1.5" />
-//                 <line x1="12" y1="18" x2="18" y2="34" strokeWidth="1.5" />
-//                 <path d="M4 34 Q12 40 20 34 Z" fill="#dbb671" stroke="none" />
-//               </motion.g>
-
-//               <motion.g
-//                 animate={{ rotate: [6, -6, 6] }}
-//                 transition={{
-//                   duration: 4,
-//                   repeat: Infinity,
-//                   ease: "easeInOut",
-//                 }}
-//                 style={{ originX: "52px", originY: "18px" }}
-//               >
-//                 <line x1="52" y1="18" x2="46" y2="34" strokeWidth="1.5" />
-//                 <line x1="52" y1="18" x2="58" y2="34" strokeWidth="1.5" />
-//                 <path d="M44 34 Q52 40 60 34 Z" fill="#dbb671" stroke="none" />
-//               </motion.g>
-//             </motion.g>
-//           </svg>
-//         </div>
-
-//         {/* --- Typography --- */}
-//         <div className="flex flex-col items-center gap-4 text-center">
-//           <motion.h2
-//             initial={{ opacity: 0, y: 15 }}
-//             animate={{ opacity: 1, y: 0 }}
-//             transition={{ duration: 1, delay: 0.2 }}
-//             className="text-xl font-extrabold tracking-[0.25em] text-white uppercase sm:text-2xl font-english drop-shadow-[0_2px_8px_rgba(219,182,113,0.3)]"
-//           >
-//             Shamiul Islam <span className="text-[#dbb671]">&</span> Associates
-//           </motion.h2>
-
-//           <motion.div
-//             initial={{ opacity: 0 }}
-//             animate={{ opacity: 1 }}
-//             transition={{ delay: 0.6, duration: 1 }}
-//             className="flex items-center gap-4"
-//           >
-//             <div className="h-[1px] w-10 bg-gradient-to-r from-transparent to-[#dbb671]"></div>
-//             <motion.p
-//               animate={{ opacity: [0.5, 1, 0.5] }}
-//               transition={{
-//                 duration: 2.5,
-//                 repeat: Infinity,
-//                 ease: "easeInOut",
-//               }}
-//               className="text-xs font-bold tracking-[0.35em] text-[#dbb671] uppercase sm:text-sm font-english"
-//             >
-//               Balancing Justice
-//             </motion.p>
-//             <div className="h-[1px] w-10 bg-gradient-to-l from-transparent to-[#dbb671]"></div>
-//           </motion.div>
-//         </div>
-
-//         {/* =========================================
-//             NEW: Premium Floating Progress Bar
-//             ========================================= */}
-//         <div className="absolute flex flex-col items-center w-full gap-3 -translate-x-1/2 bottom-12 sm:bottom-16 left-1/2">
-//           {/* Progress Track */}
-//           <div className="relative w-56 sm:w-72 h-[4px] bg-[#1a2236] rounded-full overflow-hidden border border-white/5 shadow-inner backdrop-blur-md">
-//             {/* Glowing Loading Bar */}
-//             <motion.div
-//               initial={{ x: "-100%" }}
-//               animate={{ x: "200%" }}
-//               transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-//               className="absolute top-0 left-0 w-[50%] h-full bg-gradient-to-r from-transparent via-[#dbb671] to-transparent shadow-[0_0_10px_rgba(219,182,113,0.8)]"
-//             />
-//           </div>
-//           {/* Subtle Loading Text */}
-//           <motion.p
-//             animate={{ opacity: [0.4, 0.9, 0.4] }}
-//             transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-//             className="text-[9px] sm:text-[11px] text-[#dbb671]/70 uppercase tracking-[0.4em] font-english"
-//           >
-//             Initializing
-//           </motion.p>
-//         </div>
-//       </div>
-//     </div>
-//   );
-// }
-
-import { motion } from "framer-motion";
-
-// পার্টিকেল ইফেক্টের জন্য র‍্যান্ডম ডেটা
-const particles = Array.from({ length: 25 }).map((_, i) => ({
-  id: i,
-  x: Math.random() * 100 - 50 + "%",
-  y: Math.random() * 100 + "%",
-  size: Math.random() * 3 + 1 + "px",
-  duration: Math.random() * 5 + 6,
-  delay: Math.random() * 3,
-}));
+// 3D animated loading screen — pure CSS/SVG, no dependencies.
+// Drop-in replacement for the previous HomeLoading (same default export,
+// used by MainLayout for ~1s on first load).
+const NAME = "SHAMIUL ISLAM";
+const SUB = "& ASSOCIATES";
 
 export default function LawFirmLoader() {
   return (
-    // BASE BACKGROUND: Deep Premium Midnight Navy
-    <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center overflow-hidden bg-[#0A0F1A]">
-      {/* AMBIENT AURORA MESH (Animated Background Glows) */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <motion.div
-          animate={{
-            x: ["0%", "-20%", "10%", "0%"],
-            y: ["0%", "20%", "-10%", "0%"],
-            scale: [1, 1.2, 0.9, 1],
-          }}
-          transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute -top-[20%] -right-[10%] w-[80vw] md:w-[60vw] h-[80vw] md:h-[60vw] rounded-full bg-[#dbb671]/10 blur-[100px] md:blur-[120px]"
-        />
-        <motion.div
-          animate={{
-            x: ["0%", "20%", "-10%", "0%"],
-            y: ["0%", "-20%", "10%", "0%"],
-            scale: [1, 1.3, 1, 1],
-          }}
-          transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute -bottom-[20%] -left-[10%] w-[90vw] md:w-[70vw] h-[90vw] md:h-[70vw] rounded-full bg-[#1e3a8a]/15 blur-[120px] md:blur-[150px]"
-        />
+    <div className="rd-loader" role="status" aria-label="Loading">
+      <style>{css}</style>
+      <div className="rd-loader-dots" aria-hidden="true" />
+      <div className="rd-loader-glow" aria-hidden="true" />
+
+      <div className="rd-loader-stage" aria-hidden="true">
+        <div className="rd-loader-orbit rd-loader-orbit-a">
+          <span className="rd-loader-sat" />
+        </div>
+        <div className="rd-loader-orbit rd-loader-orbit-b">
+          <span className="rd-loader-sat rd-loader-sat-sm" />
+        </div>
+        <div className="rd-loader-ring" />
+        <svg className="rd-loader-scales" viewBox="0 0 200 200" fill="none">
+          <g className="rd-loader-beam">
+            <line x1="30" y1="52" x2="170" y2="52" />
+            <circle cx="100" cy="52" r="5" className="rd-fill" />
+            <g className="rd-loader-pan rd-loader-pan-l">
+              <line x1="30" y1="52" x2="14" y2="92" />
+              <line x1="30" y1="52" x2="46" y2="92" />
+              <path d="M8 92 Q30 112 52 92 Z" className="rd-fill-soft" />
+            </g>
+            <g className="rd-loader-pan rd-loader-pan-r">
+              <line x1="170" y1="52" x2="154" y2="92" />
+              <line x1="170" y1="52" x2="186" y2="92" />
+              <path d="M148 92 Q170 112 192 92 Z" className="rd-fill-soft" />
+            </g>
+          </g>
+          <line x1="100" y1="34" x2="100" y2="152" />
+          <circle cx="100" cy="28" r="7" className="rd-fill" />
+          <path
+            d="M72 164 L128 164 L116 150 L84 150 Z"
+            className="rd-fill-soft"
+          />
+          <line x1="60" y1="172" x2="140" y2="172" />
+        </svg>
+        <div className="rd-loader-shadow" />
       </div>
 
-      {/* FLOATING GOLD PARTICLES */}
-      <div className="absolute inset-0 pointer-events-none">
-        {particles.map((particle) => (
-          <motion.div
-            key={particle.id}
-            initial={{ y: particle.y, x: particle.x, opacity: 0 }}
-            animate={{
-              y: "-20%",
-              opacity: [0, 0.8, 0],
-            }}
-            transition={{
-              duration: particle.duration,
-              repeat: Infinity,
-              delay: particle.delay,
-              ease: "linear",
-            }}
-            style={{
-              position: "absolute",
-              width: particle.size,
-              height: particle.size,
-              borderRadius: "50%",
-              backgroundColor: "#dbb671",
-              boxShadow: "0 0 6px 1px rgba(219, 182, 113, 0.4)",
-              left: "50%",
-              top: "0%",
-            }}
-          />
+      <h1 className="rd-loader-name" aria-hidden="true">
+        {NAME.split("").map((ch, i) => (
+          <span key={i} style={{ animationDelay: `${0.15 + i * 0.045}s` }}>
+            {ch === " " ? "\u00A0" : ch}
+          </span>
         ))}
-      </div>
+      </h1>
+      <p className="rd-loader-sub" aria-hidden="true">
+        {SUB}
+      </p>
+      <p className="rd-loader-tag" aria-hidden="true">
+        ADVOCATE · SUPREME COURT OF BANGLADESH
+      </p>
 
-      {/* --- Main Content Wrapper (Center Aligned) --- */}
-      <div className="relative z-10 flex flex-col items-center justify-center w-full px-4 -mt-10">
-        {/* Animated Scales of Justice */}
-        <div className="relative flex items-center justify-center mb-6 w-28 h-28 sm:w-36 sm:h-36 md:w-40 md:h-40 md:mb-8">
-          <motion.div
-            animate={{ scale: [0.9, 1.15, 0.9], opacity: [0.2, 0.4, 0.2] }}
-            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute inset-0 rounded-full bg-[#dbb671] blur-[40px] md:blur-[50px]"
-          />
-
-          <svg
-            viewBox="0 0 64 64"
-            fill="none"
-            stroke="#dbb671"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="relative z-10 w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 drop-shadow-[0_4px_12px_rgba(219,182,113,0.6)]"
-          >
-            <path d="M32 14 V56" />
-            <path d="M22 56 H42" />
-            <path d="M26 52 H38" />
-            <path d="M29 14 H35" />
-            <circle cx="32" cy="11" r="3.5" fill="#dbb671" />
-
-            <motion.g
-              animate={{ rotate: [-6, 6, -6] }}
-              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-              style={{ originX: "32px", originY: "14px" }}
-            >
-              <line x1="12" y1="18" x2="52" y2="18" />
-              <motion.g
-                animate={{ rotate: [6, -6, 6] }}
-                transition={{
-                  duration: 4,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-                style={{ originX: "12px", originY: "18px" }}
-              >
-                <line x1="12" y1="18" x2="6" y2="34" strokeWidth="1.5" />
-                <line x1="12" y1="18" x2="18" y2="34" strokeWidth="1.5" />
-                <path d="M4 34 Q12 40 20 34 Z" fill="#dbb671" stroke="none" />
-              </motion.g>
-
-              <motion.g
-                animate={{ rotate: [6, -6, 6] }}
-                transition={{
-                  duration: 4,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-                style={{ originX: "52px", originY: "18px" }}
-              >
-                <line x1="52" y1="18" x2="46" y2="34" strokeWidth="1.5" />
-                <line x1="52" y1="18" x2="58" y2="34" strokeWidth="1.5" />
-                <path d="M44 34 Q52 40 60 34 Z" fill="#dbb671" stroke="none" />
-              </motion.g>
-            </motion.g>
-          </svg>
-        </div>
-
-        {/* Typography */}
-        <div className="flex flex-col items-center gap-3 text-center md:gap-4">
-          <motion.h2
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 0.2 }}
-            className="text-lg sm:text-xl md:text-2xl font-extrabold tracking-[0.2em] md:tracking-[0.25em] text-white uppercase font-english drop-shadow-[0_2px_8px_rgba(219,182,113,0.3)] leading-snug"
-          >
-            Shamiul Islam <span className="text-[#dbb671]">&</span> Associates
-          </motion.h2>
-
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.6, duration: 1 }}
-            className="flex items-center gap-3 md:gap-4"
-          >
-            <div className="h-[1px] w-8 md:w-10 bg-gradient-to-r from-transparent to-[#dbb671]"></div>
-            <motion.p
-              animate={{ opacity: [0.5, 1, 0.5] }}
-              transition={{
-                duration: 2.5,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-              className="text-[10px] sm:text-xs md:text-sm font-bold tracking-[0.25em] md:tracking-[0.35em] text-[#dbb671] uppercase font-english whitespace-nowrap"
-            >
-              Balancing Justice
-            </motion.p>
-            <div className="h-px w-8 md:w-10 bg-linear-to-l from-transparent to-[#dbb671]"></div>
-          </motion.div>
-        </div>
-      </div>
-
-      {/* =========================================
-          NEW: Full-width Absolute Bottom Progress Bar
-          ========================================= */}
-      <div className="absolute left-0 flex flex-col items-center w-full bottom-5">
-        {/* Subtle Loading Text floating just above the bar */}
-        <motion.p
-          animate={{ opacity: [0.3, 0.9, 0.3] }}
-          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-          className="mb-3 sm:mb-4 text-[9px] sm:text-[10px] md:text-xs text-[#dbb671]/70 uppercase tracking-[0.5em] font-english"
-        >
-          Initializing...
-        </motion.p>
-
-        {/* Edge-to-Edge Glowing Progress Track */}
-        <div className="relative w-full h-0.5 sm:h-[3px] bg-white/5 overflow-hidden">
-          <motion.div
-            initial={{ x: "-100%" }}
-            animate={{ x: "200%" }}
-            transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute top-0 left-0 w-[40%] h-full bg-linear-to-r from-transparent via-[#dbb671] to-transparent shadow-[0_0_15px_rgba(219,182,113,1)]"
-          />
-        </div>
+      <div className="rd-loader-bar" aria-hidden="true">
+        <span />
       </div>
     </div>
   );
 }
+
+const css = `
+.rd-loader{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#16233d 0%,#0b1220 55%,#070d18 100%);font-family:'Anek Bangla','Hind Siliguri',system-ui,sans-serif;animation:rdLoaderIn .35s ease both}
+@keyframes rdLoaderIn{from{opacity:0}to{opacity:1}}
+.rd-loader-dots{position:absolute;inset:-40px;background-image:radial-gradient(rgba(219,182,113,.16) 1.2px,transparent 1.3px);background-size:26px 26px;mask-image:radial-gradient(ellipse at center,black 30%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse at center,black 30%,transparent 75%);animation:rdDots 9s linear infinite}
+@keyframes rdDots{from{transform:translateY(0)}to{transform:translateY(26px)}}
+.rd-loader-glow{position:absolute;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(219,182,113,.20),transparent 65%);filter:blur(10px);animation:rdGlow 2.4s ease-in-out infinite}
+@keyframes rdGlow{0%,100%{transform:scale(.92);opacity:.7}50%{transform:scale(1.08);opacity:1}}
+.rd-loader-stage{position:relative;width:230px;height:230px;perspective:800px;animation:rdStageIn .7s cubic-bezier(.2,.9,.25,1.2) both}
+@keyframes rdStageIn{from{opacity:0;transform:translateY(26px) scale(.9)}to{opacity:1;transform:none}}
+.rd-loader-ring{position:absolute;inset:14px;border-radius:50%;border:1px solid rgba(219,182,113,.35);box-shadow:0 0 34px rgba(219,182,113,.18) inset,0 0 24px rgba(219,182,113,.12)}
+.rd-loader-orbit{position:absolute;inset:0;border-radius:50%;transform-style:preserve-3d}
+.rd-loader-orbit-a{border:1.5px solid transparent;border-top-color:#dbb671;border-right-color:rgba(219,182,113,.35);animation:rdOrbitA 2.6s linear infinite}
+.rd-loader-orbit-b{inset:26px;border:1.5px solid transparent;border-bottom-color:rgba(219,182,113,.8);border-left-color:rgba(219,182,113,.25);animation:rdOrbitB 3.8s linear infinite}
+@keyframes rdOrbitA{from{transform:rotateX(68deg) rotateZ(0)}to{transform:rotateX(68deg) rotateZ(360deg)}}
+@keyframes rdOrbitB{from{transform:rotateX(-62deg) rotateY(18deg) rotateZ(360deg)}to{transform:rotateX(-62deg) rotateY(18deg) rotateZ(0)}}
+.rd-loader-sat{position:absolute;top:-5px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#f3d9a4;box-shadow:0 0 16px 4px rgba(219,182,113,.85)}
+.rd-loader-sat-sm{width:7px;height:7px}
+.rd-loader-scales{position:absolute;inset:34px;width:162px;height:162px;stroke:#dbb671;stroke-width:3.4;stroke-linecap:round;filter:drop-shadow(0 6px 14px rgba(219,182,113,.35));animation:rdFloat 2.6s ease-in-out infinite;transform-origin:50% 60%}
+@keyframes rdFloat{0%,100%{transform:translateY(0) rotateY(-7deg)}50%{transform:translateY(-9px) rotateY(7deg)}}
+.rd-loader-scales .rd-fill{fill:#dbb671;stroke:none}
+.rd-loader-scales .rd-fill-soft{fill:rgba(219,182,113,.28)}
+.rd-loader-beam{transform-origin:100px 52px;animation:rdBeam 2.6s ease-in-out infinite}
+@keyframes rdBeam{0%,100%{transform:rotate(-3.2deg)}50%{transform:rotate(3.2deg)}}
+.rd-loader-pan-l{transform-origin:30px 52px;animation:rdPan 2.6s ease-in-out infinite}
+.rd-loader-pan-r{transform-origin:170px 52px;animation:rdPan 2.6s ease-in-out infinite reverse}
+@keyframes rdPan{0%,100%{transform:rotate(3.2deg)}50%{transform:rotate(-3.2deg)}}
+.rd-loader-shadow{position:absolute;left:50%;bottom:2px;width:120px;height:16px;margin-left:-60px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.55),transparent 70%);animation:rdShadow 2.6s ease-in-out infinite}
+@keyframes rdShadow{0%,100%{transform:scaleX(1);opacity:.8}50%{transform:scaleX(.78);opacity:.45}}
+.rd-loader-name{margin:26px 0 0;color:#fff;font-size:clamp(22px,5vw,34px);font-weight:800;letter-spacing:.22em;text-align:center}
+.rd-loader-name span{display:inline-block;opacity:0;transform:translateY(16px) rotateX(70deg);animation:rdLetter .55s cubic-bezier(.2,.9,.3,1.3) forwards}
+@keyframes rdLetter{to{opacity:1;transform:none}}
+.rd-loader-sub{margin:4px 0 0;color:#dbb671;font-size:clamp(13px,3vw,17px);font-weight:700;letter-spacing:.5em;text-indent:.5em;opacity:0;animation:rdFade .6s ease .85s forwards}
+.rd-loader-tag{margin:14px 0 0;color:rgba(255,255,255,.55);font-size:10px;letter-spacing:.32em;text-indent:.32em;text-align:center;opacity:0;animation:rdFade .6s ease 1.05s forwards}
+@keyframes rdFade{to{opacity:1}}
+.rd-loader-bar{margin-top:30px;width:min(260px,64vw);height:3px;border-radius:99px;background:rgba(255,255,255,.10);overflow:hidden}
+.rd-loader-bar span{display:block;height:100%;width:42%;border-radius:99px;background:linear-gradient(90deg,transparent,#dbb671,#f3d9a4,#dbb671,transparent);box-shadow:0 0 14px rgba(219,182,113,.9);animation:rdBar 1.15s ease-in-out infinite}
+@keyframes rdBar{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
+@media (prefers-reduced-motion:reduce){.rd-loader *{animation-duration:.01s!important;animation-iteration-count:1!important}.rd-loader-name span,.rd-loader-sub,.rd-loader-tag{opacity:1;transform:none}}
+`;
