@@ -119,7 +119,7 @@ export default function BlogsManagement() {
         title="ব্লগ ব্যবস্থাপনা"
         sub={`মোট ${bnNum(counts.all)}টি ব্লগ · প্রকাশিত ${bnNum(counts.published)}টি · খসড়া ${bnNum(counts.draft)}টি`}
         action={
-          <Link to="/dashboard-v2/blogs/new" className={btnGoldCls}>
+          <Link to="/dashboard/secure/admin-panel/blogs/new" className={btnGoldCls}>
             <Plus className="h-5 w-5" /> নতুন ব্লগ
           </Link>
         }
@@ -182,7 +182,7 @@ export default function BlogsManagement() {
             title={blogs.length === 0 ? "এখনো কোনো ব্লগ নেই" : "এই শর্তে কোনো ব্লগ পাওয়া যায়নি"}
             sub={blogs.length === 0 ? "প্রথম ব্লগটি লিখে প্রকাশ করুন।" : "খোঁজ বা ফিল্টার বদলে দেখুন।"}
             action={
-              <Link to="/dashboard-v2/blogs/new" className={btnGoldCls}>
+              <Link to="/dashboard/secure/admin-panel/blogs/new" className={btnGoldCls}>
                 <Plus className="h-5 w-5" /> নতুন ব্লগ লিখুন
               </Link>
             }
@@ -234,7 +234,7 @@ export default function BlogsManagement() {
                   <td className="px-2 py-3">
                     <div className="flex flex-wrap justify-end gap-1.5">
                       {b._id ? (
-                        <Link to={`/dashboard-v2/blogs/edit/${b._id}`} className={btnSmallCls}>
+                        <Link to={`/dashboard/secure/admin-panel/blogs/edit/${b._id}`} className={btnSmallCls}>
                           <Pencil className="h-4 w-4" />
                           {b.status === "draft" ? "লেখা চালিয়ে যান" : "সম্পাদনা"}
                         </Link>

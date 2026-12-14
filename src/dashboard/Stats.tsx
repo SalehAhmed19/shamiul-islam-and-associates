@@ -136,7 +136,7 @@ export default function Stats() {
                 label={b.title}
                 value={b.views ?? 0}
                 max={derived.top[0]?.views ?? 0}
-                to={b._id ? `/dashboard-v2/blogs/edit/${b._id}` : undefined}
+                to={b._id ? `/dashboard/secure/admin-panel/blogs/edit/${b._id}` : undefined}
               />
             ))
           )}

@@ -4,7 +4,7 @@ import toast from "react-hot-toast";
 import { uploadToCloudinary } from "@/utils/uploadToCloudinary";
 
 /*
- * Shared admin UI (dashboard-v2) — light warm theme from the approved
+ * Shared admin UI (dashboard) — light warm theme from the approved
  * admin demo: bg #f5f2ec, gold #dbb671 / #c49a4a, ink #0b1220,
  * line #eae2d0. Bangla rules: font-bengali (Anek Bangla) everywhere,
  * NO letter-spacing / uppercase on Bangla text (breaks conjuncts),
