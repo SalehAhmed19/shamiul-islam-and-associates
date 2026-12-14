@@ -1449,10 +1449,20 @@
   resolved "https://registry.yarnpkg.com/@tiptap/extension-heading/-/extension-heading-3.13.0.tgz#ead7f224de24ac66bb198cabe6b2af9617967583"
   integrity sha512-8VKWX8waYPtUWN97J89em9fOtxNteh6pvUEd0htcOAtoxjt2uZjbW5N4lKyWhNKifZBrVhH2Cc2NUPuftCVgxw==
 
+"@tiptap/extension-highlight@^3.13.0":
+  version "3.35.2"
+  resolved "https://registry.yarnpkg.com/@tiptap/extension-highlight/-/extension-highlight-3.35.2.tgz#d86f64e3c2eb8fd96b8f01d8ee404c137bf05c55"
+  integrity sha512-fPm8QU3My8cDnOkNuBcvW7OLEBncRlwpka/Lu/vI6cszGSmoYIYpEBarVgdTBUtSIGW68Jx7L45erv+5gcrv7g==
+
 "@tiptap/extension-horizontal-rule@^3.13.0":
   version "3.13.0"
   resolved "https://registry.yarnpkg.com/@tiptap/extension-horizontal-rule/-/extension-horizontal-rule-3.13.0.tgz#c51eb35f3b3bf6308ab6b354a06c0e96c19dbff6"
   integrity sha512-ZUFyORtjj22ib8ykbxRhWFQOTZjNKqOsMQjaAGof30cuD2DN5J5pMz7Haj2fFRtLpugWYH+f0Mi+WumQXC3hCw==
+
+"@tiptap/extension-image@^3.13.0":
+  version "3.35.2"
+  resolved "https://registry.yarnpkg.com/@tiptap/extension-image/-/extension-image-3.35.2.tgz#04678f6212b76ec363a6b45f1be1586db66f83bf"
+  integrity sha512-hVquKEgsKPaRU+ySu+GoEH6FYZrQ5BjT7TXQiWQWuSXFYg4G19wKUj9y4FyH0VrefUQ9HVoUphCLUdIZPGLvrw==
 
 "@tiptap/extension-italic@^3.13.0":
   version "3.13.0"
@@ -1496,6 +1506,16 @@
   resolved "https://registry.yarnpkg.com/@tiptap/extension-strike/-/extension-strike-3.13.0.tgz#f753bae727549fb32ee9251036890ed5f39bc443"
   integrity sha512-VHhWNqTAMOfrC48m2FcPIZB0nhl6XHQviAV16SBc+EFznKNv9tQUsqQrnuQ2y6ZVfqq5UxvZ3hKF/JlN/Ff7xw==
 
+"@tiptap/extension-table@^3.13.0":
+  version "3.35.2"
+  resolved "https://registry.yarnpkg.com/@tiptap/extension-table/-/extension-table-3.35.2.tgz#6892dd44a99a3102188b02158b9aa802b467bc2c"
+  integrity sha512-90RMDL/+15hW5smau5AJhe+CTa1qsZOujJSUcD1fbadLX7sM2zUVW+u/IpPo3eR/0PN9GOZsjRNK4QiNlSfvQA==
+
+"@tiptap/extension-text-align@^3.13.0":
+  version "3.35.2"
+  resolved "https://registry.yarnpkg.com/@tiptap/extension-text-align/-/extension-text-align-3.35.2.tgz#315af57f1625f29398fd3b172c2359bb9ae4fdbb"
+  integrity sha512-wFAMCbWvawGB9hwa1uSqsF/bgq8CMTHvozwzO/0AqMCcrvccM2MXf3BrWumud/JzYhm8Bb2xAaadKVvhpclLKg==
+
 "@tiptap/extension-text@^3.13.0":
   version "3.13.0"
   resolved "https://registry.yarnpkg.com/@tiptap/extension-text/-/extension-text-3.13.0.tgz#90d38438eb99135b1221d7f2944a06545f21d39d"
@@ -1505,6 +1525,11 @@
   version "3.13.0"
   resolved "https://registry.yarnpkg.com/@tiptap/extension-underline/-/extension-underline-3.13.0.tgz#7fc969c3b7adc7d7cc7def498f85c4cb30cf3aba"
   integrity sha512-VDQi+UYw0tFnfghpthJTFmtJ3yx90kXeDwFvhmT8G+O+si5VmP05xYDBYBmYCix5jqKigJxEASiBL0gYOgMDEg==
+
+"@tiptap/extension-youtube@^3.13.0":
+  version "3.35.2"
+  resolved "https://registry.yarnpkg.com/@tiptap/extension-youtube/-/extension-youtube-3.35.2.tgz#4d2667e62bd017d06c50d227a241993056522016"
+  integrity sha512-2in+7h3EI9uOnGinPi1RiBPKt0JgvuzHw+tTz3qSlwwCvhtfFmzgEIzbDVII7XEHe4HoGFB8sjpqisni1L8Gtw==
 
 "@tiptap/extensions@^3.13.0":
   version "3.13.0"
