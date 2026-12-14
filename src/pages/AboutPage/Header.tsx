@@ -16,12 +16,14 @@ export default function Header({
   image: string;
 }) {
   const { t, i18n } = useTranslation();
+  const isBn = i18n.language === "bn";
 
   return (
     <section
       className={`rd-page-header relative flex min-h-[380px] items-center justify-center overflow-hidden bg-[#0b1220] text-white sm:min-h-[450px] lg:min-h-[520px] ${
-        i18n.language === "bn" ? "font-bengali" : "font-english"
+        isBn ? "font-bengali" : "font-english"
       }`}
+      lang={isBn ? "bn" : "en"}
     >
       <motion.div
         initial={{ scale: 1.12 }}
@@ -53,7 +55,11 @@ export default function Header({
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.25, ease: "easeOut" }}
-          className="mt-7 text-4xl font-extrabold uppercase leading-tight tracking-[0.12em] sm:text-5xl lg:text-6xl"
+          className={`mt-7 text-4xl font-extrabold sm:text-5xl lg:text-6xl ${
+            isBn
+              ? "tracking-normal normal-case leading-[1.45]"
+              : "uppercase leading-tight tracking-[0.12em]"
+          }`}
         >
           {t(title)}
         </motion.h1>
@@ -63,7 +69,11 @@ export default function Header({
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.4, ease: "easeOut" }}
           aria-label="Breadcrumb"
-          className="mt-8 flex items-center gap-2 rounded-full border border-white/10 bg-black/25 px-6 py-2 text-xs font-bold uppercase tracking-[0.2em] text-slate-300 backdrop-blur"
+          className={`mt-8 flex items-center gap-2 rounded-full border border-white/10 bg-black/25 px-6 py-2 font-bold text-slate-300 backdrop-blur ${
+            isBn
+              ? "text-[13px] tracking-normal normal-case leading-[1.7]"
+              : "text-xs uppercase tracking-[0.2em]"
+          }`}
         >
           <Link to="/" className="transition hover:text-[#dbb671]">
             {t("nav_home")}

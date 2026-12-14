@@ -1,222 +1,204 @@
-import { useGetAssociates } from "@/hooks/useGetAssociates";
-import { useGetBlogs } from "@/hooks/useGetBlogs";
-import { axiosPublic } from "@/utils/axiosInstance";
-// import { useAuth } from "@clerk/clerk-react";
+import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   BookOpen,
-  Clock,
-  ExternalLink,
   Eye,
-  Facebook,
-  // Link,
-  // Link2Icon,
+  Mail,
   Newspaper,
-  ScanSearch,
-  // Share,
+  PenLine,
+  Plus,
   Users,
-  YoutubeIcon,
+  type LucideIcon,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import type { Blog } from "@/Interfaces/blogsInterface";
+import { associateApi, blogApi, contactApi, newsApi, statsApi } from "./adminApi";
+import {
+  CategoryChip,
+  EmptyState,
+  ErrorBox,
+  Loading,
+  PageHead,
+  StatusBadge,
+  bnDate,
+  bnNum,
+  btnGoldCls,
+  btnSmallCls,
+  cardCls,
+} from "./adminUi";
+
+interface Stats {
+  blogs: Blog[];
+  newsCount: number;
+  associatesCount: number;
+  unread: number;
+  visitors: number;
+}
 
 export default function Dashboard() {
-  // const { user } = useAuth();
-  const { blogs } = useGetBlogs();
-  const { associates } = useGetAssociates();
+  const [stats, setStats] = useState<Stats | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const [visitors, setVisitors] = useState<number>(0);
-  const [isVisible, setIsVisible] = useState(false); // এনিমেশনের জন্য
-
-  useEffect(() => {
-    const fetchVisitors = async () => {
-      try {
-        const hasVisited = localStorage.getItem("hasVisitedSite");
-        let increment = false;
-
-        if (!hasVisited) {
-          increment = true;
-          localStorage.setItem("hasVisitedSite", "true");
-        }
-
-        const response = await axiosPublic.get(
-          `/stats/visitors?increment=${increment}`,
-        );
-        setVisitors(response.data.totalVisitors);
-        setIsVisible(true); // ডাটা লোড হলে দেখাবে
-      } catch (error) {
-        console.error("Failed to fetch visitors", error);
-      }
-    };
-
-    fetchVisitors();
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    const [blogsR, newsR, assocR, unreadR, visitorsR] = await Promise.allSettled([
+      blogApi.listAdmin(),
+      newsApi.listAdmin(),
+      associateApi.list(),
+      contactApi.unreadCount(),
+      statsApi.visitors(),
+    ]);
+    if (blogsR.status === "rejected" && newsR.status === "rejected") {
+      setError("তথ্য লোড করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।");
+      setLoading(false);
+      return;
+    }
+    setStats({
+      blogs: blogsR.status === "fulfilled" ? blogsR.value : [],
+      newsCount: newsR.status === "fulfilled" ? newsR.value.length : 0,
+      associatesCount: assocR.status === "fulfilled" ? assocR.value.length : 0,
+      unread: unreadR.status === "fulfilled" ? unreadR.value : 0,
+      visitors: visitorsR.status === "fulfilled" ? visitorsR.value : 0,
+    });
+    setLoading(false);
   }, []);
 
-  if (!isVisible) return null;
+  useEffect(() => {
+    void load();
+  }, [load]);
 
-  const overviewData = [
+  if (loading) return <Loading text="ড্যাশবোর্ড লোড হচ্ছে…" />;
+  if (error || !stats) return <ErrorBox message={error ?? "তথ্য পাওয়া যায়নি।"} onRetry={load} />;
+
+  const published = stats.blogs.filter((b) => b.status !== "draft");
+  const drafts = stats.blogs.filter((b) => b.status === "draft");
+  const totalViews = stats.blogs.reduce((sum, b) => sum + (b.views ?? 0), 0);
+  const recent = [...stats.blogs]
+    .sort((a, b) => +new Date(b.createdAt ?? b.date) - +new Date(a.createdAt ?? a.date))
+    .slice(0, 5);
+
+  const cards: { label: string; value: number; sub: string; icon: LucideIcon; to: string }[] = [
     {
-      title: "Total Blogs",
-      value: blogs.length,
-      icon: <BookOpen size={24} />,
+      label: "মোট ব্লগ",
+      value: stats.blogs.length,
+      sub: `প্রকাশিত ${bnNum(published.length)}টি · খসড়া ${bnNum(drafts.length)}টি`,
+      icon: BookOpen,
+      to: "/dashboard-v2/blogs",
     },
+    { label: "মোট নিউজ", value: stats.newsCount, sub: "সব নিউজ আপডেট", icon: Newspaper, to: "/dashboard-v2/news" },
+    { label: "অ্যাসোসিয়েটস", value: stats.associatesCount, sub: "টিমের সদস্য", icon: Users, to: "/dashboard-v2/members" },
     {
-      title: "Total Associates",
-      value: associates.length,
-      icon: <Users size={24} />,
+      label: "নতুন মেসেজ",
+      value: stats.unread,
+      sub: stats.unread > 0 ? "পড়া বাকি আছে" : "সব পড়া হয়েছে",
+      icon: Mail,
+      to: "/dashboard-v2/messages",
     },
-    {
-      title: "Total News",
-      value: associates.length,
-      icon: <Newspaper size={24} />,
-    },
-    {
-      title: "Total Visitors",
-      value: visitors,
-      icon: <Eye size={24} />,
-    },
+    { label: "ব্লগ ভিউ (মোট)", value: totalViews, sub: "সব ব্লগ মিলিয়ে", icon: Eye, to: "/dashboard-v2/stats" },
+    { label: "মোট ভিজিটর", value: stats.visitors, sub: "ওয়েবসাইটে আসা মোট মানুষ", icon: Users, to: "/dashboard-v2/stats" },
   ];
+
   return (
     <div>
-      <h2 className="text-2xl font-bold">
-        {/* Welcome Back,  {user?.firstName || "User"}! */}
-      </h2>
-      <p className="text-black/50">Here's what happening on your CMS today.</p>
+      <PageHead
+        title="ড্যাশবোর্ড"
+        sub="আজ ওয়েবসাইটে যা যা হচ্ছে, এক নজরে দেখুন।"
+        action={
+          <Link to="/dashboard-v2/blogs/new" className={btnGoldCls}>
+            <Plus className="h-5 w-5" /> নতুন ব্লগ লিখুন
+          </Link>
+        }
+      />
 
-      {/* Overview card */}
-      <div className="grid grid-cols-4 gap-5 mt-10">
-        {overviewData.map((item) => (
-          <div
-            key={item.title}
-            className="flex flex-col gap-3 p-5 bg-white border rounded-2xl"
+      {/* Stat cards */}
+      <div className="grid grid-cols-2 gap-4 xl:grid-cols-3">
+        {cards.map((c) => (
+          <Link
+            key={c.label}
+            to={c.to}
+            className={`${cardCls} p-5 transition hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(11,18,32,0.1)]`}
           >
-            <div
-              className={`flex items-center justify-center w-10 h-10 text-white ${item.title === "Total Blogs" ? "bg-blue-600" : item.title === "Total Associates" ? "bg-purple-600" : item.title === "Total News" ? "bg-orange-600" : "bg-green-700"} rounded-md`}
-            >
-              {item.icon}
+            <div className="grid h-[46px] w-[46px] place-items-center rounded-[14px] bg-[#dbb671]/20 text-[#a87f3d]">
+              <c.icon className="h-6 w-6" />
             </div>
-            <h5 className="font-semibold">{item.title}</h5>
-            <h3 className="text-3xl font-bold">{item.value}</h3>
-          </div>
+            <div className="mt-3 text-[32px] font-extrabold leading-[1.6] text-[#0b1220]">
+              {bnNum(c.value)}
+            </div>
+            <div className="font-semibold leading-[1.6] text-[#33415c]">{c.label}</div>
+            <div className="text-sm leading-[1.6] text-[#7a8499]">{c.sub}</div>
+          </Link>
         ))}
       </div>
 
-      {/* recent activity */}
-      <div className="grid grid-cols-3 gap-5 mt-10">
-        <div className="col-span-2 p-5 bg-white border rounded-2xl">
-          <div>
-            <div className="flex items-center gap-2 pb-5 border-b">
-              <Clock size={16} className="text-black/30" />
-              <h3 className="text-xl font-bold">Recent Activity</h3>
-            </div>
-
-            <div>
-              <div className="mt-5 space-y-4">
-                <div className="flex items-center justify-between p-2 rounded-lg cursor-pointer hover:bg-gray-50">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-black/10"></div>
-                    <div>
-                      <p className="font-bold">
-                        New blog published{" "}
-                        <span className="text-blue-600">
-                          "বাংলাদেশে পরকীয়ার শাস্তি ও আইন: ৫ বছরের জেল ..."
-                        </span>
-                      </p>
-                      <p className="text-sm font-bold text-black/50">
-                        By Shamiul Islam Prince • 2 hours ago
-                      </p>
-                    </div>
-                  </div>
-                  <ExternalLink
-                    className="mt-3 cursor-pointer text-black/50 hover:underline"
-                    href="/blogs"
-                  />
-                </div>
-                <div className="flex items-center justify-between p-2 rounded-lg cursor-pointer hover:bg-gray-50">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-black/10"></div>
-                    <div>
-                      <p className="font-bold">
-                        New blog published{" "}
-                        <span className="text-blue-600">
-                          "বাংলাদেশে পরকীয়ার শাস্তি ও আইন: ৫ বছরের জেল ..."
-                        </span>
-                      </p>
-                      <p className="text-sm font-bold text-black/50">
-                        By Shamiul Islam Prince • 2 hours ago
-                      </p>
-                    </div>
-                  </div>
-                  <ExternalLink
-                    className="mt-3 cursor-pointer text-black/50 hover:underline"
-                    href="/blogs"
-                  />
-                </div>
-                <div className="flex items-center justify-between p-2 rounded-lg cursor-pointer hover:bg-gray-50">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-black/10"></div>
-                    <div>
-                      <p className="font-bold">
-                        New blog published{" "}
-                        <span className="text-blue-600">
-                          "বাংলাদেশে পরকীয়ার শাস্তি ও আইন: ৫ বছরের জেল ..."
-                        </span>
-                      </p>
-                      <p className="text-sm font-bold text-black/50">
-                        By Shamiul Islam Prince • 2 hours ago
-                      </p>
-                    </div>
-                  </div>
-                  <ExternalLink
-                    className="mt-3 cursor-pointer text-black/50 hover:underline"
-                    href="/blogs"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <div className="p-5 space-y-5 bg-blue-600 rounded-2xl">
-            <div className="flex items-center gap-2">
-              <ScanSearch size={24} className="text-white" />
-              <h3 className="text-xl font-bold text-white">Your platform</h3>
-            </div>
-
-            <div className="p-4 space-y-4 font-bold bg-white rounded-2xl">
-              <a
-                href="https://www.youtube.com/@AdvPrinceIslam"
-                target="_blank"
-                className="flex items-center gap-2 duration-200 rounded-lg hover:bg-gray-100 tansition-colors"
-              >
-                <div className="p-2 bg-red-500 rounded-full">
-                  <YoutubeIcon className="text-white" />
-                </div>
-                YouTube
-              </a>
-              <a
-                href="https://www.facebook.com/adv.prince.islam"
-                target="_blank"
-                className="flex items-center gap-2 duration-200 rounded-lg rounded- hover:bg-gray-100 tansition-colors"
-              >
-                <div className="p-2 bg-blue-500 rounded-full">
-                  <Facebook className="text-white" />
-                </div>{" "}
-                Facebook Page
-              </a>
-              <a
-                href="https://www.facebook.com/shamiul.associates"
-                target="_blank"
-                className="flex items-center gap-2 duration-200 rounded-lg rounded- hover:bg-gray-100 tansition-colors"
-              >
-                <div className="p-2 bg-blue-500 rounded-full">
-                  <Facebook className="text-white" />
-                </div>{" "}
-                Facebook Profile
-              </a>
-            </div>
-          </div>
-        </div>
+      {/* Quick actions */}
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Link to="/dashboard-v2/blogs/new" className={btnGoldCls}>
+          <PenLine className="h-5 w-5" /> নতুন ব্লগ
+        </Link>
+        <Link to="/dashboard-v2/news/new" className={btnGoldCls}>
+          <Newspaper className="h-5 w-5" /> নতুন নিউজ
+        </Link>
+        <Link to="/dashboard-v2/members" className={btnGoldCls}>
+          <Users className="h-5 w-5" /> অ্যাসোসিয়েট যোগ করুন
+        </Link>
+        <Link to="/dashboard-v2/messages" className={btnGoldCls}>
+          <Mail className="h-5 w-5" /> মেসেজ দেখুন
+          {stats.unread > 0 ? ` (${bnNum(stats.unread)})` : ""}
+        </Link>
       </div>
+
+      {/* Recent blogs */}
+      <section className={`${cardCls} mt-6 p-5 sm:p-6`}>
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-extrabold leading-[1.6] text-[#0b1220]">সাম্প্রতিক ব্লগ</h2>
+          <Link to="/dashboard-v2/blogs" className={btnSmallCls}>
+            সব ব্লগ দেখুন
+          </Link>
+        </div>
+        {recent.length === 0 ? (
+          <EmptyState
+            title="এখনো কোনো ব্লগ নেই"
+            sub="প্রথম ব্লগটি লিখে প্রকাশ করুন।"
+            action={
+              <Link to="/dashboard-v2/blogs/new" className={btnGoldCls}>
+                <Plus className="h-5 w-5" /> নতুন ব্লগ লিখুন
+              </Link>
+            }
+          />
+        ) : (
+          <ul className="divide-y divide-[#f3eddd]">
+            {recent.map((b) => (
+              <li key={b._id ?? b.slug ?? b.title} className="flex items-center gap-4 py-3.5">
+                {b.image?.url ? (
+                  <img src={b.image.url} alt="" className="h-11 w-16 shrink-0 rounded-[10px] object-cover" />
+                ) : (
+                  <div className="grid h-11 w-16 shrink-0 place-items-center rounded-[10px] bg-[#e8e2d4] text-[#a87f3d]">
+                    <BookOpen className="h-5 w-5" />
+                  </div>
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold leading-[1.6] text-[#16233d]">{b.title}</p>
+                  <p className="text-sm leading-[1.6] text-[#7a8499]">
+                    {bnDate(b.date)} · <Eye className="inline h-4 w-4 align-[-2px]" /> {bnNum(b.views)} ভিউ
+                  </p>
+                </div>
+                {b.category ? (
+                  <span className="hidden md:inline">
+                    <CategoryChip>{b.category}</CategoryChip>
+                  </span>
+                ) : null}
+                <StatusBadge status={b.status} />
+                {b._id ? (
+                  <Link to={`/dashboard-v2/blogs/edit/${b._id}`} className={btnSmallCls}>
+                    সম্পাদনা
+                  </Link>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }
