@@ -1,44 +1,34 @@
-// import { images } from "../../assets/assets";
-// import Faq from "../../components/ui/Accordants/Faq";
-// import Header from "../../components/ui/Header/Header";
-// import OurAssociates from "../HomePage/OurAssociates";
-// // import OurBlogs from "../HomePage/OurBlogs";
-// import AboutContent from "./AboutContent";
-// import Stats from "./Stats";
-
-// export default function About() {
-//     return (
-//         <div className="bg-[#F9F8F5]">
-//             <Header title="About Us" image={images.Header} />
-//             <AboutContent />
-//             <OurAssociates />
-//             <Stats />
-//             <Faq />
-//             {/* <OurBlogs /> */}
-//         </div>
-//     )
-// }
-import { images } from "../../assets/assets";
+import { useTranslation } from "react-i18next";
+import SEO from "@/components/SEO";
+import { images } from "@/assets/assets";
 import Faq from "../../components/ui/Accordants/Faq";
-import Header from "../../components/ui/Header/Header";
 import OurAssociates from "../HomePage/OurAssociates";
-// import OurBlogs from "../HomePage/OurBlogs";
 import AboutContent from "./AboutContent";
+import Header from "./Header";
 import Stats from "./Stats";
 
+/**
+ * About — redesign package (Part B).
+ * Section order preserved: Header → AboutContent → OurAssociates →
+ * Stats → Faq. Uses the restyled local Header (same props as before).
+ * SEO added via the existing SEO/Helmet component.
+ */
 export default function About() {
-  return (
-    <div className="bg-[#F9F8F5]">
-      {/* টাইটেল হিসেবে হার্ডকোডেড "About Us" এর বদলে 
-                ট্রান্সলেশন কী "page_title_about" ব্যবহার করা হলো 
-            */}
-      <Header title="page_title_about" image={images.Header} />
+  const { t } = useTranslation();
 
+  return (
+    <div className="rd-page bg-[#0b1220]">
+      <SEO
+        title={`${t("page_title_about")} | ${t("nav_logo")}`}
+        description={t("about_content_text")}
+        image={images.Header}
+        url="https://advprince.com/about"
+      />
+      <Header title="page_title_about" image={images.Header} />
       <AboutContent />
       <OurAssociates />
       <Stats />
       <Faq />
-      {/* <OurBlogs /> */}
     </div>
   );
 }

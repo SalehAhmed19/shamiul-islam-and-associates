@@ -1,149 +1,60 @@
-// import { images } from "../../assets/assets";
-// import Button from "../../components/ui/Buttons/Button";
-// import { Link } from "react-scroll";
-// import { motion } from "framer-motion";
-// import { askVariants } from "@/motions/motions";
-
-// export default function Ask() {
-//   return (
-//     <motion.section
-//       variants={askVariants}
-//       initial={"initial"}
-//       whileInView={"whileInView"}
-//       style={{
-//         backgroundImage: `url(${images.ask})`,
-//         backgroundSize: "cover",
-//         backgroundPosition: "center",
-//         backgroundRepeat: "no-repeat",
-//       }}
-//       // Added 'px-4' (side padding for mobile) and responsive vertical padding 'md:py-24'
-//       className="px-4 py-16 space-y-6 text-center md:space-y-10 md:py-24"
-//     >
-//       {/* Changed fixed 'text-4xl' to responsive 'text-2xl md:text-4xl lg:text-5xl' */}
-//       <motion.h2
-//         variants={askVariants}
-//         initial={"headingInitial"}
-//         whileInView={"headingWhileInView"}
-//         className="mb-4 text-2xl font-bold leading-tight text-white md:text-4xl lg:text-5xl"
-//       >
-//         Have Legal Questions? Ask Our Experts!
-//       </motion.h2>
-
-//       <Link to="contact">
-//         <Button className="mx-auto">Ask an expert</Button>
-//       </Link>
-//     </motion.section>
-//   );
-// }
-// import { images } from "../../assets/assets";
-// import Button from "../../components/ui/Buttons/Button";
-// import { Link } from "react-scroll";
-// import { motion } from "framer-motion";
-// import { askVariants } from "@/motions/motions";
-// import { useTranslation } from "react-i18next";
-
-// export default function Ask() {
-//   const { t, i18n } = useTranslation();
-
-//   return (
-//     <motion.section
-//       variants={askVariants}
-//       initial={"initial"}
-//       whileInView={"whileInView"}
-//       style={{
-//         backgroundImage: `url(${images.ask})`,
-//         backgroundSize: "cover",
-//         backgroundPosition: "center",
-//         backgroundRepeat: "no-repeat",
-//       }}
-//       // i18n.language অনুযায়ী ফন্ট ক্লাস সুইচ হবে
-//       className={`px-4 py-16 space-y-6 text-center md:space-y-10 md:py-24 ${
-//         i18n.language === "bn" ? "font-bengali" : "font-english"
-//       }`}
-//     >
-//       <motion.h2
-//         variants={askVariants}
-//         initial={"headingInitial"}
-//         whileInView={"headingWhileInView"}
-//         className="mb-4 text-2xl font-bold leading-tight text-white md:text-4xl lg:text-5xl"
-//       >
-//         {t("ask_title")}
-//       </motion.h2>
-
-//       <Link to="contact">
-//         <Button className="mx-auto">{t("ask_btn")}</Button>
-//       </Link>
-//     </motion.section>
-//   );
-// }
-
-import { images } from "../../assets/assets";
-import Button from "../../components/ui/Buttons/Button";
-import { Link } from "react-scroll";
-import { motion } from "framer-motion";
-import { askVariants } from "@/motions/motions";
 import { useTranslation } from "react-i18next";
+import { Link as ScrollLink } from "react-scroll";
+import { ArrowRight, MessageCircleQuestion } from "lucide-react";
+import { images } from "@/assets/assets";
+import Reveal from "@/components/redesign/Reveal";
 
+/**
+ * "Ask our experts" CTA band — preserves ask_title / ask_btn /
+ * home_ask_expert_label and the react-scroll jump to "contact".
+ */
 export default function Ask() {
   const { t, i18n } = useTranslation();
 
   return (
-    <motion.section
-      variants={askVariants}
-      initial="initial"
-      whileInView="whileInView"
-      viewport={{ once: true, margin: "-50px" }}
-      // Added bg-cover, bg-center and lg:bg-fixed for Parallax effect directly in Tailwind classes
-      className={`relative py-20 sm:py-24 lg:py-32 bg-center bg-no-repeat bg-cover lg:bg-fixed flex flex-col items-center justify-center overflow-hidden ${
+    <section
+      className={`rd-section relative overflow-hidden bg-[#faf8f3] py-16 md:py-20 ${
         i18n.language === "bn" ? "font-bengali" : "font-english"
       }`}
-      style={{ backgroundImage: `url(${images.ask})` }}
     >
-      {/* --- Premium Dark Overlay with slight blur --- */}
-      {/* Ensures the white text is always readable regardless of the background image */}
-      <div className="absolute inset-0 bg-[#111827]/70 sm:bg-[#111827]/60 backdrop-blur-[2px]"></div>
-
-      {/* --- Content Wrapper --- */}
-      <div className="container relative z-10 max-w-4xl px-4 mx-auto text-center">
-        {/* Decorative Classic Gold Accent Line */}
-        <motion.div
-          initial={{ width: 0, opacity: 0 }}
-          whileInView={{ width: "80px", opacity: 1 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
-          className="h-1 mx-auto mb-6 rounded-full sm:mb-8 bg-[#dbb671]"
-        />
-
-        {/* Heading Typography Upgrade */}
-        <motion.h2
-          variants={askVariants}
-          initial="headingInitial"
-          whileInView="headingWhileInView"
-          className="mb-8 text-3xl font-extrabold leading-[1.2] tracking-tight text-white sm:text-4xl md:text-5xl lg:text-6xl drop-shadow-xl"
-        >
-          {t("ask_title")}
-        </motion.h2>
-
-        {/* Button Wrapper with smooth intro animation */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4, duration: 0.6 }}
-          className="flex justify-center"
-        >
-          {/* Link component upgraded with smooth scrolling offsets */}
-          <Link
-            to="contact"
-            smooth={true}
-            duration={500}
-            offset={-80}
-            className="inline-block cursor-pointer"
-          >
-            <Button className="px-8 py-3.5 sm:px-10 sm:py-4 text-sm sm:text-base font-bold tracking-wider uppercase transition-all duration-300 rounded-lg shadow-2xl hover:-translate-y-1">
-              {t("ask_btn")}
-            </Button>
-          </Link>
-        </motion.div>
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <Reveal>
+          <div className="relative overflow-hidden rounded-[2rem] bg-[#0b1220] text-white shadow-2xl">
+            <img
+              src={images.ask}
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 h-full w-full object-cover opacity-25"
+              loading="lazy"
+            />
+            <div
+              className="absolute inset-0 bg-gradient-to-r from-[#0b1220] via-[#0b1220]/85 to-[#0b1220]/40"
+              aria-hidden="true"
+            />
+            <div className="relative flex flex-col items-start gap-8 p-8 sm:p-12 lg:flex-row lg:items-center lg:justify-between lg:p-16">
+              <div className="max-w-2xl">
+                <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.28em] text-[#dbb671]">
+                  <MessageCircleQuestion className="h-4 w-4" />
+                  {t("home_ask_expert_label")}
+                </p>
+                <h2 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
+                  {t("ask_title")}
+                </h2>
+              </div>
+              <ScrollLink
+                to="contact"
+                smooth
+                duration={500}
+                offset={-80}
+                className="group inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-full bg-[#dbb671] px-8 py-4 text-sm font-bold uppercase tracking-widest text-[#0b1220] transition hover:bg-[#e8c98d]"
+              >
+                {t("ask_btn")}
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </ScrollLink>
+            </div>
+          </div>
+        </Reveal>
       </div>
-    </motion.section>
+    </section>
   );
 }

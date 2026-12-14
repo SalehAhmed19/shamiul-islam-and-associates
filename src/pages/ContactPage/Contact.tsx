@@ -1,221 +1,221 @@
-import Heading from "@/components/ui/Headings/Heading";
-import { icons } from "../../assets/assets";
+import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { Phone, Mail, MapPin, Clock, MessageCircle } from "lucide-react";
 import ContactForm from "../../components/ui/Forms/ContactForm";
 import Ask from "../HomePage/Ask";
-import { motion, type Variants } from "framer-motion"; // <-- Variants ইমপোর্ট করা হয়েছে
-import { useTranslation } from "react-i18next";
+import Reveal from "../../components/redesign/Reveal";
+import DottedWorldMap from "../../components/redesign/DottedWorldMap";
+import SEO from "@/components/SEO";
+
+/* Redesign (Part C): navy #0b1220 / gold #dbb671, rd- classes.
+   Contact details, Google Map embed and Ask section preserved from the
+   original page; form now really POSTs via ContactForm (see that file). */
+
+const PHONES = ["+880 1711 602 369", "+880 1717 260 765"];
+const EMAIL = "adv.prince.islam@gmail.com";
+const MAP_SRC =
+  "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d4713.672920403525!2d90.4104194!3d23.712493900000002!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3755b9006ff7419b%3A0xf565c2cb52f9d3ab!2sAdvocate%20Shamiul%20Islam%20Prince%20%26%20Associates!5e1!3m2!1sen!2sbd!4v1765907450771!5m2!1sen!2sbd";
 
 export default function Contact() {
   const { t, i18n } = useTranslation();
+  const bn = i18n.language?.startsWith("bn");
+  const tr = (key: string, en: string, bnText: string) =>
+    t(key, { defaultValue: bn ? bnText : en });
 
-  // Framer motion variants for staggered animations
-  const containerVariants: Variants = {
-    // <-- টাইপ যুক্ত করা হয়েছে
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: { staggerChildren: 0.15, delayChildren: 0.2 },
+  const infoCards = [
+    {
+      icon: Phone,
+      title: t("contact_phone_title"),
+      body: (
+        <>
+          {PHONES.map((p) => (
+            <a
+              key={p}
+              href={`tel:${p.replace(/\s/g, "")}`}
+              className="block font-bold text-[#c49a4a] transition hover:text-[#1c2433]"
+            >
+              {p}
+            </a>
+          ))}
+          <span className="block mt-1">
+            {tr(
+              "rd_contact_wa_note",
+              "You can also message us on WhatsApp",
+              "WhatsApp-এও মেসেজ করতে পারবেন",
+            )}
+          </span>
+        </>
+      ),
     },
-  };
-
-  const itemVariants: Variants = {
-    // <-- টাইপ যুক্ত করা হয়েছে
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.6, ease: "easeOut" },
+    {
+      icon: Mail,
+      title: t("contact_email_title"),
+      body: (
+        <a
+          href={`mailto:${EMAIL}`}
+          className="break-all font-bold text-[#c49a4a] transition hover:text-[#1c2433]"
+        >
+          {EMAIL}
+        </a>
+      ),
     },
-  };
+    {
+      icon: MapPin,
+      title: t("contact_address_title"),
+      body: <span>{t("footer_address")}</span>,
+    },
+    {
+      icon: Clock,
+      title: t("contact_hours_title"),
+      body: (
+        <>
+          <span className="block">{t("contact_hours_week")}</span>
+          <span className="block">{t("contact_hours_off")}</span>
+        </>
+      ),
+    },
+  ];
 
   return (
     <section
-      className={`bg-[#FAFAFA] ${
-        i18n.language === "bn" ? "font-bengali" : "font-english"
-      }`}
+      className={`rd-page bg-white ${bn ? "font-bengali" : "font-english"}`}
     >
-      {/* =========================================
-          1. PREMIUM HERO SECTION
-          ========================================= */}
-      <div className="relative pt-32 pb-48 md:pt-40 md:pb-56 bg-[#0A0F1A] overflow-hidden">
-        {/* Abstract Background Elements */}
-        <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-[#dbb671]/10 blur-[150px] rounded-full -mr-40 -mt-40 pointer-events-none"></div>
-        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-blue-900/10 blur-[120px] rounded-full -ml-20 -mb-20 pointer-events-none"></div>
+      <SEO
+        title={`${t("contact_heading")} | Adv Prince`}
+        description={t("contact_desc")}
+        image=""
+        url="https://www.advprince.com/contact"
+      />
 
-        <div className="container relative z-10 px-6 mx-auto text-center max-w-7xl md:text-left">
-          <div className="max-w-3xl">
-            <motion.div
-              initial={{ width: 0 }}
-              animate={{ width: "80px" }}
-              transition={{ duration: 0.8, ease: "easeOut" }}
-              className="h-1.5 mb-8 bg-[#dbb671] mx-auto md:mx-0 rounded-full"
-            />
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-            >
-              <Heading className="mb-6 text-4xl font-black leading-tight text-white md:text-6xl lg:text-7xl">
-                {t("contact_heading")}
-              </Heading>
-              <p className="text-lg leading-relaxed text-gray-400 md:text-xl md:pr-12">
-                {t("contact_desc")}
-              </p>
-            </motion.div>
-          </div>
+      {/* ---------- Banner ---------- */}
+      <div className="rd-banner relative overflow-hidden bg-[#0b1220] text-white">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(760px_380px_at_86%_0%,rgba(219,182,113,0.20),transparent_60%)]" />
+        <div className="pointer-events-none absolute -right-10 top-0 hidden h-full w-[520px] opacity-40 lg:block">
+          <DottedWorldMap className="w-full h-full" />
+        </div>
+        <div className="relative py-16 rd-wrap md:py-20">
+          <nav className="mb-4 text-sm rd-crumb text-white/70">
+            <Link to="/" className="transition hover:text-[#dbb671]">
+              {t("nav_home")}
+            </Link>
+            <span className="mx-2">/</span>
+            <b className="font-semibold text-[#dbb671]">
+              {t("contact_heading")}
+            </b>
+          </nav>
+          <h1 className="text-4xl font-extrabold leading-tight rd-banner-title md:text-5xl">
+            {t("contact_heading")}
+          </h1>
+          <p className="max-w-2xl mt-4 text-base leading-relaxed text-white/75 md:text-lg">
+            {t("contact_desc")}
+          </p>
+          <div className="rd-rule mt-7 h-[3px] w-[86px] rounded bg-gradient-to-r from-[#dbb671] to-transparent" />
         </div>
       </div>
 
-      {/* =========================================
-          2. OVERLAPPING MAIN CONTENT
-          ========================================= */}
-      <div className="container relative z-20 px-4 mx-auto mb-24 -mt-32 max-w-7xl sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
-          {/* --- LEFT: DARK INFO CARD --- */}
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-50px" }}
-            className="lg:col-span-5 flex flex-col justify-between p-8 sm:p-10 lg:p-12 bg-[#111827] text-white rounded-[2rem] shadow-2xl shadow-black/20 border border-white/10"
-          >
-            <div>
-              <motion.h2
-                variants={itemVariants}
-                className="mb-10 text-3xl font-bold leading-snug tracking-tight"
-              >
+      {/* ---------- Info cards + form ---------- */}
+      <div className="py-12 rd-wrap md:py-16">
+        <div className="grid items-start grid-cols-1 gap-8 rd-contact-grid lg:grid-cols-2 lg:gap-10">
+          <div>
+            <Reveal>
+              <h2 className="mb-8 text-3xl font-extrabold leading-snug text-[#1c2433]">
                 <span
                   dangerouslySetInnerHTML={{ __html: t("contact_sub_title") }}
                 />
-              </motion.h2>
-
-              <div className="space-y-8">
-                {[
-                  {
-                    icon: icons.phoneBig,
-                    title: t("contact_phone_title"),
-                    details: ["+880 1711 602 369", "+880 1717 260 765"],
-                    type: "tel",
-                  },
-                  {
-                    icon: icons.email,
-                    title: t("contact_email_title"),
-                    details: ["adv.prince.islam@gmail.com"],
-                    type: "mailto",
-                  },
-                  {
-                    icon: icons.location,
-                    title: t("contact_address_title"),
-                    details: [t("footer_address")],
-                    type: "text",
-                  },
-                ].map((item, idx) => (
-                  <motion.div
-                    key={idx}
-                    variants={itemVariants}
-                    className="flex items-start gap-6 group"
-                  >
-                    <div className="flex items-center justify-center w-14 h-14 shrink-0 transition-all duration-300 border border-white/10 rounded-2xl bg-white/5 group-hover:bg-[#dbb671] group-hover:border-[#dbb671] shadow-inner">
-                      <img
-                        src={item.icon}
-                        alt="icon"
-                        className="w-6 h-6 transition-all duration-300 filter brightness-0 invert group-hover:brightness-0"
+              </h2>
+            </Reveal>
+            <div className="grid grid-cols-1 gap-5 rd-info-cards sm:grid-cols-2">
+              {infoCards.map((card, i) => (
+                <Reveal key={card.title} delay={i * 0.07}>
+                  <div className="rd-info-card h-full rounded-[18px] border border-[#e7e0cf] bg-white p-6 transition duration-500 hover:-translate-y-1 hover:shadow-[0_24px_48px_rgba(11,18,32,0.13)]">
+                    <div className="mb-4 grid h-[54px] w-[54px] place-items-center rounded-2xl bg-gradient-to-br from-[#111827] to-[#16233d] shadow-[0_14px_28px_rgba(11,18,32,0.28)]">
+                      <card.icon
+                        className="h-6 w-6 text-[#dbb671]"
+                        strokeWidth={1.7}
                       />
                     </div>
-                    <div className="space-y-1.5 mt-1">
-                      <h4 className="text-xs font-bold tracking-widest text-[#dbb671] uppercase">
-                        {item.title}
-                      </h4>
-                      {item.details.map((detail, dIdx) => (
-                        <p
-                          key={dIdx}
-                          className="text-base font-medium text-gray-200 md:text-lg"
-                        >
-                          {item.type !== "text" ? (
-                            <a
-                              href={`${item.type}:${detail}`}
-                              className="transition-colors hover:text-white"
-                            >
-                              {detail}
-                            </a>
-                          ) : (
-                            detail
-                          )}
-                        </p>
-                      ))}
+                    <h3 className="mb-1.5 text-lg font-bold text-[#1c2433]">
+                      {card.title}
+                    </h3>
+                    <div className="text-[15px] leading-relaxed text-[#5b6472]">
+                      {card.body}
                     </div>
-                  </motion.div>
-                ))}
-              </div>
+                  </div>
+                </Reveal>
+              ))}
             </div>
 
-            {/* Decorative bottom element inside the card */}
-            <motion.div
-              variants={itemVariants}
-              className="hidden pt-12 mt-12 border-t border-white/10 md:block"
-            >
-              <p className="text-sm text-gray-400">
-                {t("contact_hours_title")} — {t("contact_hours_week")}
-              </p>
-            </motion.div>
-          </motion.div>
-
-          {/* --- RIGHT: THE FORM (No Background Container) --- */}
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.3 }}
-            viewport={{ once: true, margin: "-50px" }}
-            className="flex flex-col justify-center lg:col-span-7"
-          >
-            {/* যেহেতু ContactForm এর নিজস্ব স্টাইল আছে, তাই এটিকে সরাসরি রেন্ডার করা হলো */}
-            <ContactForm />
-          </motion.div>
-        </div>
-      </div>
-
-      {/* =========================================
-          3. UNIQUE & COMPACT MAP SECTION
-          ========================================= */}
-      <div className="container max-w-5xl px-4 mx-auto mb-20 md:mb-28">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 30 }}
-          whileInView={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          viewport={{ once: true, margin: "-50px" }}
-          className="relative h-[280px] sm:h-[320px] md:h-[380px] w-full rounded-[2rem] overflow-hidden shadow-[0_20px_50px_-12px_rgba(0,0,0,0.15)] border-[8px] border-white group"
-        >
-          {/* Floating Location Badge (Disappears on hover for better map interaction) */}
-          <div className="absolute top-6 left-6 z-20 flex items-center gap-3 px-5 py-2.5 transition-opacity duration-500 pointer-events-none bg-white/95 backdrop-blur-sm rounded-2xl shadow-lg group-hover:opacity-0">
-            <div className="relative flex items-center justify-center w-3 h-3">
-              <span className="absolute inline-flex w-full h-full rounded-full opacity-75 bg-[#dbb671] animate-ping"></span>
-              <span className="relative inline-flex w-2 h-2 rounded-full bg-[#dbb671]"></span>
-            </div>
-            <span className="text-sm font-bold tracking-wide text-gray-800 uppercase">
-              {t("footer_address") || "Our Office"}
-            </span>
+            <Reveal delay={0.15}>
+              <a
+                href="https://wa.me/8801711602369"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rd-btn-wa mt-6 inline-flex items-center gap-2.5 rounded-full bg-[#1faa55] px-7 py-3.5 font-bold text-white shadow-[0_16px_34px_rgba(31,170,85,0.35)] transition hover:-translate-y-0.5"
+              >
+                <MessageCircle className="w-5 h-5" />
+                {tr(
+                  "rd_contact_wa_btn",
+                  "Chat on WhatsApp",
+                  "WhatsApp-এ চ্যাট করুন",
+                )}
+              </a>
+            </Reveal>
           </div>
 
-          {/* Interactive Overlay & Iframe */}
-          <div className="absolute inset-0 z-10 transition-opacity duration-500 pointer-events-none bg-gradient-to-t from-[#111827]/30 to-transparent group-hover:opacity-0" />
+          <Reveal delay={0.1}>
+            <ContactForm />
+          </Reveal>
+        </div>
 
-          <iframe
-            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d4713.672920403525!2d90.4104194!3d23.712493900000002!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3755b9006ff7419b%3A0xf565c2cb52f9d3ab!2sAdvocate%20Shamiul%20Islam%20Prince%20%26%20Associates!5e1!3m2!1sen!2sbd!4v1765907450771!5m2!1sen!2sbd"
-            width="100%"
-            height="100%"
-            className="transition-all duration-700 ease-in-out filter grayscale-[50%] sepia-[15%] contrast-110 group-hover:grayscale-0 group-hover:sepia-0 group-hover:contrast-100"
-            style={{ border: "0" }}
-            allowFullScreen={true}
-            loading="lazy"
-            title="Office Location"
-          ></iframe>
-        </motion.div>
+        {/* ---------- Map ---------- */}
+        <Reveal>
+          <div className="rd-map-card group relative mt-14 overflow-hidden rounded-[22px] border border-[#dbb671]/40 bg-[#0b1220] shadow-[0_30px_60px_rgba(11,18,32,0.30)]">
+            <div className="pointer-events-none absolute left-5 top-5 z-20 flex items-center gap-2.5 rounded-2xl bg-white/95 px-4 py-2 shadow-lg backdrop-blur transition-opacity duration-500 group-hover:opacity-0">
+              <span className="relative flex w-3 h-3">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#dbb671] opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#dbb671]" />
+              </span>
+              <span className="max-w-[70vw] truncate text-sm font-bold text-gray-800">
+                {t("footer_address")}
+              </span>
+            </div>
+            <iframe
+              src={MAP_SRC}
+              width="100%"
+              height="380"
+              className="block w-full grayscale-[35%] sepia-[12%] transition duration-700 group-hover:grayscale-0 group-hover:sepia-0"
+              style={{ border: 0 }}
+              allowFullScreen
+              loading="lazy"
+              title="Office Location"
+            />
+            <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 text-sm rd-map-foot text-white/80">
+              <span>
+                <b className="text-[#dbb671]">
+                  Advocate Shamiul Islam Prince &amp; Associates
+                </b>
+                {" — "}
+                {t("footer_address")}
+              </span>
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=Advocate+Shamiul+Islam+Prince+%26+Associates+Dhaka"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-[#dbb671] transition hover:text-white"
+              >
+                {tr(
+                  "rd_contact_directions",
+                  "Get directions →",
+                  "দিকনির্দেশনা দেখুন →",
+                )}
+              </a>
+            </div>
+          </div>
+        </Reveal>
       </div>
 
-      {/* =========================================
-          4. ASK EXPERT SECTION
-          ========================================= */}
-      <div className="pt-16 bg-white">
+      {/* ---------- Ask experts (preserved) ---------- */}
+      <div className="bg-[#faf7f0] py-4">
         <Ask />
       </div>
     </section>
