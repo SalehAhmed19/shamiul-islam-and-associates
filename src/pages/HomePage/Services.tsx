@@ -1,104 +1,71 @@
-// import ServiceCard from "../../components/ui/Cards/ServiceCard";
-// import { servicesData } from "../../data/Services";
-// import Message from "./Message";
-
-// export default function Services() {
-//   return (
-//     <section className="relative bg-[#FAF9F4] pb-20">
-//       <Message />
-//       <div className="container grid grid-cols-1 gap-6 px-4 mx-auto mt-16 md:mt-24 sm:grid-cols-2 lg:grid-cols-3 md:gap-8 lg:gap-10">
-//         {servicesData?.map((service, idx) => (
-//           <ServiceCard key={idx} {...service} />
-//         ))}
-//       </div>
-//     </section>
-//   );
-// }
-
-import ServiceCard from "../../components/ui/Cards/ServiceCard";
-import { servicesData } from "../../data/Services";
-import Message from "./Message";
-import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-// যদি আপনার Heading কম্পোনেন্ট থাকে তবে এটি আনকমেন্ট করে নিতে পারেন
-// import Heading from "../../components/ui/Headings/Heading";
+import { ArrowRight } from "lucide-react";
+import { servicesData } from "@/data/Services";
+import Message from "./Message";
+import Reveal from "@/components/redesign/Reveal";
+import SectionHeading from "@/components/redesign/SectionHeading";
+import TiltCard from "@/components/redesign/TiltCard";
 
+/**
+ * Practice areas on Home — Message (founder) + 6 TiltCards from the
+ * existing servicesData (i18n title/description keys preserved).
+ * services_heading / services_subtitle were referenced with English
+ * fallbacks in the original; they are NEW locale keys (see report).
+ */
 export default function Services() {
   const { t, i18n } = useTranslation();
 
   return (
     <section
-      className={`relative bg-[#faf9f8] pb-20 md:pb-28 overflow-hidden ${
+      className={`rd-section relative overflow-hidden bg-[#faf8f3] pb-20 md:pb-28 ${
         i18n.language === "bn" ? "font-bengali" : "font-english"
       }`}
     >
-      {/* --- Founder Message Section --- */}
       <Message />
 
-      {/* --- Services / Practice Areas Container --- */}
-      {/* mt-20 md:mt-28 দিয়ে Message এবং Services এর মাঝে পারফেক্ট গ্যাপ তৈরি করা হয়েছে */}
-      <div className="container px-4 mx-auto mt-20 sm:px-6 lg:px-8 max-w-7xl md:mt-28">
-        {/* =========================================
-            SECTION HEADER (Classic & Premium)
-            ========================================= */}
-        <div className="flex flex-col items-center mb-12 text-center sm:mb-16">
-          {/* Decorative Gold Accent Line */}
-          <motion.div
-            initial={{ width: 0, opacity: 0 }}
-            whileInView={{ width: "60px", opacity: 1 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            viewport={{ once: true }}
-            className="h-1 mb-5 rounded-full bg-[#dbb671]"
-          />
+      <div className="mx-auto mt-24 max-w-7xl px-5 sm:px-8 md:mt-32">
+        <SectionHeading
+          align="center"
+          eyebrow={t("practice_area_heading")}
+          title={t("services_heading", { defaultValue: "Our Practice Areas" })}
+          subtitle={t("services_subtitle", {
+            defaultValue:
+              "Comprehensive legal solutions tailored to protect your rights and achieve your goals.",
+          })}
+        />
 
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            viewport={{ once: true }}
-            className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl lg:text-5xl drop-shadow-sm"
-          >
-            {/* JSON ফাইলে "services_heading" নামে ভ্যালু থাকলে t() ব্যবহার করুন, নাহলে হার্ডকোড করতে পারেন */}
-            {t("services_heading") !== "services_heading"
-              ? t("services_heading")
-              : "Our Practice Areas"}
-          </motion.h2>
-
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-            viewport={{ once: true }}
-            className="max-w-2xl mt-4 text-base leading-relaxed text-gray-500 sm:text-lg"
-          >
-            {/* JSON ফাইলে সাবটাইটেল থাকলে সেটি ব্যবহার করুন */}
-            {t("services_subtitle") !== "services_subtitle"
-              ? t("services_subtitle")
-              : "Comprehensive legal solutions tailored to protect your rights and achieve your goals."}
-          </motion.p>
-        </div>
-
-        {/* =========================================
-            SERVICES GRID (With Staggered Wave Animation)
-            ========================================= */}
-        {/* Grid gaps adjusted for perfect alignment on all devices */}
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 md:gap-8 lg:gap-10 xl:gap-12">
-          {servicesData?.map((service, idx) => (
-            <motion.div
-              key={idx}
-              // Staggered Animation: প্রতিটি কার্ড একটু পর পর (delay: idx * 0.15) নিচ থেকে ভেসে উঠবে
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.7,
-                delay: idx * 0.15,
-                ease: [0.04, 0.62, 0.23, 0.98],
-              }}
-              viewport={{ once: true, margin: "-50px" }}
-              className="h-full" // h-full নিশ্চিত করে যে সব কার্ড গ্রিডে সমান হাইট পাবে
-            >
-              <ServiceCard {...service} />
-            </motion.div>
+        <div className="mt-14 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+          {servicesData.map((service, idx) => (
+            <Reveal key={service.title}>
+              <TiltCard className="h-full">
+                <article className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-8 shadow-sm transition-shadow duration-300 hover:shadow-xl">
+                  <span
+                    className="pointer-events-none absolute -right-2 -top-4 select-none text-7xl font-extrabold text-[#0b1220]/[0.05]"
+                    aria-hidden="true"
+                  >
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
+                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#0b1220] p-3.5">
+                    <img src={service.icon} alt="" className="h-full w-full object-contain" loading="lazy" />
+                  </div>
+                  <h3 className="mt-6 text-xl font-extrabold tracking-tight text-[#0b1220]">
+                    {t(service.title)}
+                  </h3>
+                  <p className="mt-3 flex-1 leading-relaxed text-slate-600">
+                    {t(service.description)}
+                  </p>
+                  <Link
+                    to="/services"
+                    className="mt-6 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#b8914f] transition hover:text-[#0b1220]"
+                  >
+                    {t("legal_exc_btn")}
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                  </Link>
+                  <span className="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-[#dbb671] transition-transform duration-500 group-hover:scale-x-100" />
+                </article>
+              </TiltCard>
+            </Reveal>
           ))}
         </div>
       </div>

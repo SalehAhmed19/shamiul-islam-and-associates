@@ -1,217 +1,70 @@
-// import AssociatesCard from "../../components/ui/Cards/AssociatesCard";
-// import Heading from "../../components/ui/Headings/Heading";
-// import { useGetAssociates } from "@/hooks/useGetAssociates";
-// import { motion } from "framer-motion";
-// import { ourAssociatesVariants } from "@/motions/motions";
-// import { useEffect, useState } from "react";
-
-// export default function OurAssociates({ sliceNumber }: { sliceNumber?: number }) {
-//     const { associates, loading } = useGetAssociates()
-//     const [staticAssociate, setStaticAssociate] = useState([]);
-
-//     useEffect(() => {
-//         fetch("/shamiul-islam-and-associates.associates.json")
-//             .then((res) => res.json())
-//             .then((data) => setStaticAssociate(data))
-//     }, [])
-
-//     if (loading) return <section className="py-12 md:py-16 px-4 md:px-8 bg-[#FAF9F4] space-y-8 md:space-y-10">
-//         <div className="space-y-2">
-//             <Heading className="text-center">Our Associates</Heading>
-//             <motion.p variants={ourAssociatesVariants} initial="paragraphInitial" whileInView="paragraphWhileInView" className="px-2 text-sm text-center md:text-base">
-//                 Experienced Legal Counsel Dedicated to Your Success
-//             </motion.p>
-
-//         </div>
-
-//         <div className="flex justify-center">
-//             {staticAssociate?.slice(0, 1).map((associate: any, index: number) => (
-//                 <AssociatesCard
-//                     key={index}
-//                     image={associate.image?.url as string}
-//                     name={associate.name}
-//                     court={associate.court}
-//                     position={associate.position}
-//                 // socialLinks={associate.socialLinks}
-//                 />
-//             ))}
-//         </div>
-//         <div className="container grid grid-cols-1 gap-6 mx-auto md:grid-cols-2 lg:grid-cols-3 max-w-7xl">
-//             {staticAssociate?.slice(1, sliceNumber ? sliceNumber : associates.length).map((associate: any, index: number) => (
-//                 <AssociatesCard
-//                     key={index}
-//                     image={associate.image?.url as string}
-//                     name={associate.name}
-//                     court={associate.court}
-//                     position={associate.position}
-//                 // socialLinks={associate.socialLinks}
-//                 />
-//             ))}
-//         </div>
-//     </section >
-//     console.log({ staticAssociate })
-
-//     return (
-//         <section className="py-12 md:py-16 px-4 md:px-8 bg-[#FAF9F4] space-y-8 md:space-y-10">
-//             <div className="space-y-2">
-//                 <Heading className="text-center">Our Associates</Heading>
-//                 <motion.p variants={ourAssociatesVariants} initial="paragraphInitial" whileInView="paragraphWhileInView" className="px-2 text-sm text-center md:text-base">
-//                     Experienced Legal Counsel Dedicated to Your Success
-//                 </motion.p>
-
-//             </div>
-
-//             {/* Grid is already good, just added 'max-w-7xl' to prevent stretching on huge screens */}
-//             <div className="flex justify-center">
-//                 {associates.slice(0, 1).map((associate, index) => (
-//                     <AssociatesCard
-//                         key={index}
-//                         image={associate.image?.url as string}
-//                         name={associate.name}
-//                         court={associate.court}
-//                         position={associate.position}
-//                     // socialLinks={associate.socialLinks}
-//                     />
-//                 ))}
-//             </div>
-//             <div className="container grid grid-cols-1 gap-6 mx-auto md:grid-cols-2 lg:grid-cols-3 max-w-7xl">
-//                 {associates.slice(1, sliceNumber ? sliceNumber : associates.length).map((associate, index) => (
-//                     <AssociatesCard
-//                         key={index}
-//                         image={associate.image?.url as string}
-//                         name={associate.name}
-//                         court={associate.court}
-//                         position={associate.position}
-//                     // socialLinks={associate.socialLinks}
-//                     />
-//                 ))}
-//             </div>
-//         </section >
-//     )
-// }
-
-// import AssociatesCard from "../../components/ui/Cards/AssociatesCard";
-// import Heading from "../../components/ui/Headings/Heading";
-// import { useGetAssociates } from "@/hooks/useGetAssociates";
-// import { motion } from "framer-motion";
-// import { ourAssociatesVariants } from "@/motions/motions";
-// import { useEffect, useState } from "react";
-// import { useTranslation } from "react-i18next"; // যুক্ত করা হয়েছে
-
-// export default function OurAssociates({
-//   sliceNumber,
-// }: {
-//   sliceNumber?: number;
-// }) {
-//   const { t, i18n } = useTranslation(); // যুক্ত করা হয়েছে
-//   const { associates, loading } = useGetAssociates();
-//   const [staticAssociate, setStaticAssociate] = useState([]);
-
-//   useEffect(() => {
-//     fetch("/shamiul-islam-and-associates.associates.json")
-//       .then((res) => res.json())
-//       .then((data) => setStaticAssociate(data));
-//   }, []);
-
-//   // Loading State-এর ডিজাইনও ইনটেক্ট রাখা হয়েছে
-//   if (loading)
-//     return (
-//       <section
-//         className={`py-12 md:py-16 px-4 md:px-8 bg-[#FAF9F4] space-y-8 md:space-y-10 ${
-//           i18n.language === "bn" ? "font-bengali" : "font-english"
-//         }`}
-//       >
-//         <div className="space-y-2">
-//           <Heading className="text-center">{t("associates_heading")}</Heading>
-//           <motion.p
-//             variants={ourAssociatesVariants}
-//             initial="paragraphInitial"
-//             whileInView="paragraphWhileInView"
-//             className="px-2 text-sm text-center md:text-base"
-//           >
-//             {t("associates_subtitle")}
-//           </motion.p>
-//         </div>
-
-//         <div className="flex justify-center">
-//           {staticAssociate?.slice(0, 1).map((associate: any, index: number) => (
-//             <AssociatesCard
-//               key={index}
-//               image={associate.image?.url as string}
-//               name={associate.name}
-//               court={associate.court}
-//               position={associate.position}
-//             />
-//           ))}
-//         </div>
-//         <div className="container grid grid-cols-1 gap-6 mx-auto md:grid-cols-2 lg:grid-cols-3 max-w-7xl">
-//           {staticAssociate
-//             ?.slice(1, sliceNumber ? sliceNumber : 10)
-//             .map((associate: any, index: number) => (
-//               <AssociatesCard
-//                 key={index}
-//                 image={associate.image?.url as string}
-//                 name={associate.name}
-//                 court={associate.court}
-//                 position={associate.position}
-//               />
-//             ))}
-//         </div>
-//       </section>
-//     );
-
-//   return (
-//     <section
-//       className={`py-12 md:py-16 px-4 md:px-8 bg-[#FAF9F4] space-y-8 md:space-y-10 ${
-//         i18n.language === "bn" ? "font-bengali" : "font-english"
-//       }`}
-//     >
-//       <div className="space-y-2">
-//         <Heading className="text-center">{t("associates_heading")}</Heading>
-//         <motion.p
-//           variants={ourAssociatesVariants}
-//           initial="paragraphInitial"
-//           whileInView="paragraphWhileInView"
-//           className="px-2 text-sm text-center md:text-base"
-//         >
-//           {t("associates_subtitle")}
-//         </motion.p>
-//       </div>
-
-//       <div className="flex justify-center">
-//         {associates.slice(0, 1).map((associate, index) => (
-//           <AssociatesCard
-//             key={index}
-//             image={associate.image?.url as string}
-//             name={associate.name}
-//             court={associate.court}
-//             position={associate.position}
-//           />
-//         ))}
-//       </div>
-//       <div className="container grid grid-cols-1 gap-6 mx-auto md:grid-cols-2 lg:grid-cols-3 max-w-7xl">
-//         {associates
-//           .slice(1, sliceNumber ? sliceNumber : associates.length)
-//           .map((associate, index) => (
-//             <AssociatesCard
-//               key={index}
-//               image={associate.image?.url as string}
-//               name={associate.name}
-//               court={associate.court}
-//               position={associate.position}
-//             />
-//           ))}
-//       </div>
-//     </section>
-//   );
-// }
-import AssociatesCard from "../../components/ui/Cards/AssociatesCard";
-import Heading from "../../components/ui/Headings/Heading";
-import { useGetAssociates } from "@/hooks/useGetAssociates";
-import { motion } from "framer-motion";
-import { ourAssociatesVariants } from "@/motions/motions";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useGetAssociates } from "@/hooks/useGetAssociates";
+import type { AssociatesInterface } from "@/Interfaces/AccociatesInterface";
+import Reveal from "@/components/redesign/Reveal";
+import SectionHeading from "@/components/redesign/SectionHeading";
+
+/**
+ * Associates — BIG 3:4 portrait cards.
+ * Data logic preserved exactly: RTK hook useGetAssociates(); while loading,
+ * the static /shamiul-islam-and-associates.associates.json fallback is shown.
+ * First associate (principal) is featured large, the rest in a grid.
+ * sliceNumber prop preserved (used by other pages).
+ */
+
+function PortraitCard({
+  associate,
+  featured = false,
+}: {
+  associate: AssociatesInterface;
+  featured?: boolean;
+}) {
+  const { t } = useTranslation();
+
+  return (
+    <article className="group relative overflow-hidden rounded-[1.75rem] bg-[#0b1220] shadow-lg transition-shadow duration-300 hover:shadow-2xl">
+      <div className="relative aspect-[3/4] w-full overflow-hidden">
+        {associate.image?.url ? (
+          <img
+            src={associate.image.url}
+            alt={associate.name}
+            loading="lazy"
+            className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center bg-[#111a2e] text-6xl font-extrabold text-[#dbb671]/60">
+            {associate.name?.charAt(0) ?? "?"}
+          </div>
+        )}
+        <div
+          className="absolute inset-0 bg-gradient-to-t from-[#0b1220] via-[#0b1220]/25 to-transparent"
+          aria-hidden="true"
+        />
+        <span className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-[#dbb671] transition-transform duration-500 group-hover:scale-x-100" />
+        <div className="absolute inset-x-0 bottom-0 p-6 text-white sm:p-7">
+          {associate.position && (
+            <p className="inline-block rounded-full border border-[#dbb671]/50 bg-[#0b1220]/60 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[#dbb671] backdrop-blur">
+              {t(associate.position)}
+            </p>
+          )}
+          <h3
+            className={`mt-3 font-extrabold leading-snug tracking-tight ${
+              featured ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl"
+            }`}
+          >
+            {associate.name}
+          </h3>
+          {associate.court && (
+            <p className="mt-1.5 text-sm font-medium text-slate-300">
+              {t(associate.court)}
+            </p>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}
 
 export default function OurAssociates({
   sliceNumber,
@@ -220,150 +73,59 @@ export default function OurAssociates({
 }) {
   const { t, i18n } = useTranslation();
   const { associates, loading } = useGetAssociates();
-  const [staticAssociate, setStaticAssociate] = useState<any[]>([]);
+  const [staticAssociate, setStaticAssociate] = useState<AssociatesInterface[]>([]);
 
   useEffect(() => {
     fetch("/shamiul-islam-and-associates.associates.json")
       .then((res) => res.json())
-      .then((data) => setStaticAssociate(data));
+      .then((data) => setStaticAssociate(data))
+      .catch(() => setStaticAssociate([]));
   }, []);
 
-  // ==========================================
-  // SHARED HEADER COMPONENT (To avoid code duplication)
-  // ==========================================
-  const SectionHeader = () => (
-    <div className="flex flex-col items-center mb-12 space-y-4 text-center sm:mb-16">
-      {/* Classic Gold Accent Line */}
-      <motion.div
-        initial={{ width: 0, opacity: 0 }}
-        whileInView={{ width: "60px", opacity: 1 }}
-        transition={{ duration: 0.8, delay: 0.2 }}
-        viewport={{ once: true }}
-        className="h-1 rounded-full bg-[#dbb671]"
-      />
+  const list: AssociatesInterface[] = loading ? staticAssociate : associates;
+  const rest = list.slice(1, sliceNumber ? sliceNumber : list.length);
 
-      <Heading>
-        <span className="text-gray-900 drop-shadow-sm">
-          {t("associates_heading")}
-        </span>
-      </Heading>
-
-      <motion.p
-        variants={ourAssociatesVariants}
-        initial="paragraphInitial"
-        whileInView="paragraphWhileInView"
-        viewport={{ once: true }}
-        className="max-w-2xl px-4 text-base leading-relaxed text-gray-600 sm:text-lg"
-      >
-        {t("associates_subtitle")}
-      </motion.p>
-    </div>
-  );
-
-  // ==========================================
-  // LOADING STATE (Using Static JSON Fallback)
-  // ==========================================
-  if (loading)
-    return (
-      <section
-        className={`py-16 sm:py-20 lg:py-28 bg-[#faf9f8] ${
-          i18n.language === "bn" ? "font-bengali" : "font-english"
-        }`}
-      >
-        <div className="container px-4 mx-auto sm:px-6 lg:px-8 max-w-7xl">
-          <SectionHeader />
-
-          {/* Principal Associate (Centered & Width Constrained) */}
-          <div className="w-full max-w-sm mx-auto mb-12 sm:max-w-md lg:max-w-sm sm:mb-16 lg:mb-20">
-            {staticAssociate
-              ?.slice(0, 1)
-              .map((associate: any, index: number) => (
-                <AssociatesCard
-                  key={index}
-                  image={associate.image?.url as string}
-                  name={associate.name}
-                  court={associate.court}
-                  position={associate.position}
-                />
-              ))}
-          </div>
-
-          {/* Other Associates Grid */}
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:gap-12">
-            {staticAssociate
-              ?.slice(1, sliceNumber ? sliceNumber : 10)
-              .map((associate: any, index: number) => (
-                <AssociatesCard
-                  key={index}
-                  image={associate.image?.url as string}
-                  name={associate.name}
-                  court={associate.court}
-                  position={associate.position}
-                />
-              ))}
-          </div>
-        </div>
-      </section>
-    );
-
-  // ==========================================
-  // LOADED STATE
-  // ==========================================
   return (
     <section
-      className={`py-16 sm:py-20 lg:py-28 bg-[#faf9f8] overflow-hidden ${
+      className={`rd-section overflow-hidden bg-white py-20 md:py-28 ${
         i18n.language === "bn" ? "font-bengali" : "font-english"
       }`}
     >
-      <div className="container px-4 mx-auto sm:px-6 lg:px-8 max-w-7xl">
-        <SectionHeader />
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <SectionHeading
+          align="center"
+          eyebrow={t("nav_associates")}
+          title={t("associates_heading")}
+          subtitle={t("associates_subtitle")}
+        />
 
-        {/* Principal Associate (Centered & Width Constrained) */}
-        {/* max-w-sm ensures the image doesn't get ridiculously large on desktop */}
-        <div className="w-full max-w-sm mx-auto mb-12 sm:max-w-md lg:max-w-sm sm:mb-16 lg:mb-20">
-          {associates.slice(0, 1).map((associate, index) => (
-            <motion.div
-              key={`principal-${index}`}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, ease: "easeOut" }}
-              viewport={{ once: true, margin: "-50px" }}
-            >
-              <AssociatesCard
-                image={associate.image?.url as string}
-                name={associate.name}
-                court={associate.court}
-                position={associate.position}
-              />
-            </motion.div>
-          ))}
-        </div>
-
-        {/* Other Associates Grid */}
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:gap-12">
-          {associates
-            .slice(1, sliceNumber ? sliceNumber : associates.length)
-            .map((associate, index) => (
-              <motion.div
-                key={`associate-${index}`}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{
-                  duration: 0.6,
-                  delay: index * 0.15,
-                  ease: "easeOut",
-                }}
-                viewport={{ once: true, margin: "-50px" }}
-              >
-                <AssociatesCard
-                  image={associate.image?.url as string}
-                  name={associate.name}
-                  court={associate.court}
-                  position={associate.position}
-                />
-              </motion.div>
+        {list.length === 0 ? (
+          <div className="mx-auto mt-14 grid max-w-5xl grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="aspect-[3/4] animate-pulse rounded-[1.75rem] bg-slate-200/70" />
             ))}
-        </div>
+          </div>
+        ) : (
+          <>
+            {/* Principal — featured big portrait */}
+            <Reveal>
+              <div className="mx-auto mt-14 w-full max-w-md sm:max-w-lg">
+                <PortraitCard associate={list[0]} featured />
+              </div>
+            </Reveal>
+
+            {/* Rest of the team */}
+            {rest.length > 0 && (
+              <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:gap-10">
+                {rest.map((associate, index) => (
+                  <Reveal key={associate._id ?? `${associate.name}-${index}`}>
+                    <PortraitCard associate={associate} />
+                  </Reveal>
+                ))}
+              </div>
+            )}
+          </>
+        )}
       </div>
     </section>
   );

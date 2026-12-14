@@ -1,230 +1,157 @@
-// import { images } from "../../assets/assets";
-// import Button from "../../components/ui/Buttons/Button";
-// import { Link } from "react-scroll";
-// import { motion } from "framer-motion";
-// import { bannerVariants } from "@/motions/motions";
-// import { useTranslation } from "react-i18next";
-
-// export default function Banner() {
-//   const { t, i18n } = useTranslation();
-
-//   return (
-//     <section
-//       className={`relative flex items-center justify-center min-h-[100dvh] w-full overflow-hidden text-white bg-center bg-no-repeat bg-cover ${
-//         i18n.language === "bn" ? "font-bengali" : "font-english"
-//       }`}
-//       style={{
-//         backgroundImage: `url(${images.hero})`,
-//         // ম্যাক বা আইফোনের কিছু ব্রাউজারে bg-fixed সমস্যা করে, তাই 'scroll' রাখা নিরাপদ বা মিডিয়া কুয়েরি ব্যবহার করা ভালো
-//         backgroundAttachment: "scroll",
-//       }}
-//     >
-//       {/* --- Sophisticated Overlays --- */}
-//       <div className="absolute inset-0 bg-black/60"></div>
-//       <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent"></div>
-
-//       {/* --- Content Container --- */}
-//       <div className="container relative z-10 flex flex-col items-center justify-center h-full px-6 mx-auto text-center">
-//         {/* Wrapper with max-width for large screens (Mac/Desktop) */}
-//         <div className="flex flex-col items-center w-full max-w-5xl gap-6 md:gap-8 lg:gap-10">
-//           {/* Animated Logo */}
-//           <motion.img
-//             variants={bannerVariants}
-//             initial="logoInitial"
-//             whileInView="logoWhileInView"
-//             viewport={{ once: true }}
-//             src={images.logoLight}
-//             alt="Logo"
-//             className="object-contain w-20 h-20 drop-shadow-2xl md:w-28 md:h-28 lg:w-32 lg:h-32 xl:w-36 xl:h-36"
-//           />
-
-//           {/* Heading - Fluid Typography and line-height adjustment */}
-//           <motion.h1
-//             variants={bannerVariants}
-//             initial="headingInitial"
-//             whileInView="headingWhileInView"
-//             viewport={{ once: true }}
-//             className="text-3xl font-extrabold leading-tight tracking-tight uppercase sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl drop-shadow-lg"
-//           >
-//             <span className="block text-transparent bg-clip-text bg-gradient-to-r from-white via-gray-100 to-gray-300">
-//               {t("banner_title")}
-//             </span>
-//           </motion.h1>
-
-//           {/* Decorative Divider */}
-//           <motion.div
-//             initial={{ width: 0, opacity: 0 }}
-//             whileInView={{ width: "60px", opacity: 1 }}
-//             transition={{ duration: 0.8, delay: 0.5 }}
-//             viewport={{ once: true }}
-//             className="h-[3px] rounded-full bg-[#dbb671]"
-//           />
-
-//           {/* Description - Max-width limited to keep readability on Mac */}
-//           <motion.p
-//             variants={bannerVariants}
-//             initial="paragraphInitial"
-//             whileInView="paragraphWhileInView"
-//             viewport={{ once: true }}
-//             className="max-w-2xl mx-auto text-sm font-medium leading-relaxed text-gray-200 sm:text-base md:text-lg lg:text-xl drop-shadow-md"
-//           >
-//             {t("banner_description")}
-//           </motion.p>
-
-//           {/* CTA Button */}
-//           <motion.div
-//             initial={{ opacity: 0, y: 20 }}
-//             whileInView={{ opacity: 1, y: 0 }}
-//             transition={{ duration: 0.6, delay: 0.7 }}
-//             viewport={{ once: true }}
-//           >
-//             <Link
-//               to="contact"
-//               smooth={true}
-//               duration={500}
-//               offset={-80}
-//               className="inline-block cursor-pointer"
-//             >
-//               <Button className="px-8 py-3.5 text-sm font-bold tracking-widest uppercase transition-all duration-300 hover:scale-105 md:px-10 md:py-4 md:text-base border border-white/20 hover:border-[#dbb671]">
-//                 {t("banner_btn_text")}
-//               </Button>
-//             </Link>
-//           </motion.div>
-//         </div>
-//       </div>
-
-//       {/* Scroll Down Indicator - logic simplified for Retina displays */}
-//       <motion.div
-//         initial={{ opacity: 0 }}
-//         animate={{ opacity: 1 }}
-//         transition={{ delay: 1.5, duration: 1 }}
-//         className="absolute flex-col items-center hidden gap-3 -translate-x-1/2 bottom-8 left-1/2 sm:flex"
-//       >
-//         <span className="text-[10px] uppercase tracking-[0.3em] text-white/60 font-light">
-//           Scroll
-//         </span>
-//         <motion.div
-//           animate={{ y: [0, 8, 0] }}
-//           transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
-//           className="w-[1px] h-10 bg-gradient-to-b from-[#dbb671] to-transparent"
-//         />
-//       </motion.div>
-//     </section>
-//   );
-// }
-
-import { images } from "../../assets/assets";
-import Button from "../../components/ui/Buttons/Button";
-import { Link } from "react-scroll";
 import { motion } from "framer-motion";
-import { bannerVariants } from "@/motions/motions";
 import { useTranslation } from "react-i18next";
+import { Link as ScrollLink } from "react-scroll";
+import { Link } from "react-router-dom";
+import { ArrowRight, Phone, Scale, ShieldCheck } from "lucide-react";
+import { images } from "@/assets/assets";
+import DottedWorldMap from "@/components/redesign/DottedWorldMap";
+import Counter from "@/components/redesign/Counter";
 
+/**
+ * Hero — navy #0b1220 stage, DottedWorldMap backdrop, gold #dbb671 accents.
+ * Preserves banner_title / banner_description / banner_btn_text and the
+ * react-scroll anchor to the "contact" element (FreeConsulForm).
+ */
 export default function Banner() {
   const { t, i18n } = useTranslation();
+  const bn = i18n.language === "bn";
 
   return (
     <section
-      className={`relative flex items-center justify-center min-h-[100dvh] w-full overflow-hidden text-white bg-center bg-no-repeat bg-cover ${
-        i18n.language === "bn" ? "font-bengali" : "font-english"
+      className={`rd-hero relative overflow-hidden bg-[#0b1220] text-white ${
+        bn ? "font-bengali" : "font-english"
       }`}
-      style={{
-        backgroundImage: `url(${images.hero})`,
-        // ম্যাক বা আইফোনের কিছু ব্রাউজারে bg-fixed সমস্যা করে, তাই 'scroll' রাখা নিরাপদ বা মিডিয়া কুয়েরি ব্যবহার করা ভালো
-        backgroundAttachment: "scroll",
-      }}
     >
-      {/* --- Sophisticated Overlays --- */}
-      <div className="absolute inset-0 bg-black/60"></div>
-      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent"></div>
+      {/* Dotted world map backdrop */}
+      <div className="pointer-events-none absolute inset-0 opacity-70" aria-hidden="true">
+        <DottedWorldMap />
+      </div>
+      <div
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(219,182,113,0.16),transparent_55%),linear-gradient(to_bottom,rgba(11,18,32,0.35),#0b1220_92%)]"
+        aria-hidden="true"
+      />
 
-      {/* --- Content Container --- */}
-      {/* পরিবর্তন: pt-28 এবং pb-24 যোগ করা হয়েছে যাতে Navbar এবং নিচের Scroll লেখার সাথে ধাক্কা না লাগে */}
-      <div className="container relative z-10 flex flex-col items-center justify-center h-full px-6 pb-24 mx-auto text-center pt-28">
-        {/* Wrapper with max-width for large screens (Mac/Desktop) */}
-        {/* পরিবর্তন: গ্যাপ একটু কমানো হয়েছে (gap-5) যাতে কন্টেন্ট আরও কমপ্যাক্ট থাকে */}
-        <div className="flex flex-col items-center w-full max-w-5xl gap-5 md:gap-6 lg:gap-8">
-          {/* Animated Logo */}
-          <motion.img
-            variants={bannerVariants}
-            initial="logoInitial"
-            whileInView="logoWhileInView"
-            viewport={{ once: true }}
-            src={images.logoLight}
-            alt="Logo"
-            className="object-contain w-16 h-16 drop-shadow-2xl md:w-20 md:h-20 lg:w-24 lg:h-24 xl:w-28 xl:h-28"
-          />
+      <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 pt-32 sm:px-8 lg:grid-cols-[1.15fr_0.85fr] lg:pb-28 lg:pt-40">
+        <div>
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, ease: "easeOut" }}
+            className="flex items-center gap-4"
+          >
+            <img src={images.logoLight} alt={t("nav_logo")} className="h-14 w-14 object-contain md:h-16 md:w-16" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#dbb671]/40 bg-[#dbb671]/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-[#dbb671]">
+              <Scale className="h-3.5 w-3.5" />
+              {t("hol_court")}
+            </span>
+          </motion.div>
 
           <motion.h1
-            variants={bannerVariants}
-            initial="headingInitial"
-            whileInView="headingWhileInView"
-            viewport={{ once: true }}
-            className="text-3xl font-extrabold leading-tight tracking-tight uppercase sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl drop-shadow-lg"
+            initial={{ opacity: 0, y: 28 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.12, ease: "easeOut" }}
+            className="mt-8 text-4xl font-extrabold leading-[1.12] tracking-tight sm:text-5xl lg:text-6xl xl:text-7xl"
           >
-            <span className="block text-transparent bg-clip-text bg-gradient-to-r from-white via-gray-100 to-gray-300">
-              {t("banner_title")}
-            </span>
+            {t("banner_title")}
           </motion.h1>
 
-          {/* Decorative Divider */}
           <motion.div
             initial={{ width: 0, opacity: 0 }}
-            whileInView={{ width: "60px", opacity: 1 }}
-            transition={{ duration: 0.8, delay: 0.5 }}
-            viewport={{ once: true }}
-            className="h-[3px] rounded-full bg-[#dbb671]"
+            animate={{ width: 72, opacity: 1 }}
+            transition={{ duration: 0.8, delay: 0.35 }}
+            className="mt-7 h-[3px] rounded-full bg-[#dbb671]"
           />
 
-          {/* Description - Max-width limited to keep readability on Mac */}
           <motion.p
-            variants={bannerVariants}
-            initial="paragraphInitial"
-            whileInView="paragraphWhileInView"
-            viewport={{ once: true }}
-            className="max-w-2xl mx-auto text-sm font-medium leading-relaxed text-gray-200 sm:text-base md:text-lg lg:text-xl drop-shadow-md"
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.45, ease: "easeOut" }}
+            className="mt-6 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg"
           >
             {t("banner_description")}
           </motion.p>
 
-          {/* CTA Button */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.7 }}
-            viewport={{ once: true }}
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.6, ease: "easeOut" }}
+            className="mt-10 flex flex-wrap items-center gap-4"
           >
-            <Link
+            <ScrollLink
               to="contact"
-              smooth={true}
+              smooth
               duration={500}
               offset={-80}
-              className="inline-block cursor-pointer"
+              className="group inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#dbb671] px-8 py-3.5 text-sm font-bold uppercase tracking-widest text-[#0b1220] transition hover:bg-[#e8c98d]"
             >
-              <Button className="px-8 mb-6 text-sm font-bold tracking-widest uppercase transition-all duration-300 hover:scale-105 md:px-10 md:py-4 md:text-base border border-white/20 hover:border-[#dbb671]">
-                {t("banner_btn_text")}
-              </Button>
+              {t("banner_btn_text")}
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </ScrollLink>
+            <Link
+              to="/services"
+              className="inline-flex items-center gap-2 rounded-full border border-white/25 px-8 py-3.5 text-sm font-bold uppercase tracking-widest text-white transition hover:border-[#dbb671] hover:text-[#dbb671]"
+            >
+              {t("nav_services")}
             </Link>
+            <a
+              href="tel:+8801711602369"
+              className="inline-flex items-center gap-2 text-sm font-bold tracking-wide text-slate-200 transition hover:text-[#dbb671]"
+            >
+              <Phone className="h-4 w-4 text-[#dbb671]" />
+              {t("nav_phone_number")}
+            </a>
           </motion.div>
-        </div>
-      </div>
 
-      {/* Scroll Down Indicator - logic simplified for Retina displays */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.5, duration: 1 }}
-        className="absolute flex-col items-center hidden gap-3 -translate-x-1/2 bottom-8 left-1/2 sm:flex"
-      >
-        <span className="text-[10px] uppercase tracking-[0.3em] text-white/60 font-light">
-          Scroll
-        </span>
+          {/* Trust strip — same figures as About/Stats */}
+          <motion.dl
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.75, ease: "easeOut" }}
+            className="mt-14 grid max-w-xl grid-cols-3 gap-6 border-t border-white/10 pt-8"
+          >
+            {[
+              { value: 15, suffix: "+", label: t("stats_experience") },
+              { value: 1200, suffix: "+", label: t("stats_case_closed") },
+              { value: 98, suffix: "%", label: t("stats_success_rate") },
+            ].map((s) => (
+              <div key={s.label}>
+                <dd className="text-3xl font-extrabold text-white sm:text-4xl">
+                  <Counter value={s.value} suffix={s.suffix} />
+                </dd>
+                <dt className="mt-1 text-[11px] font-bold uppercase tracking-[0.18em] text-slate-400">
+                  {s.label}
+                </dt>
+              </div>
+            ))}
+          </motion.dl>
+        </div>
+
+        {/* Hero portrait card */}
         <motion.div
-          animate={{ y: [0, 8, 0] }}
-          transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
-          className="w-[1px] h-10 bg-gradient-to-b from-[#dbb671] to-transparent"
-        />
-      </motion.div>
+          initial={{ opacity: 0, y: 36 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.9, delay: 0.3, ease: "easeOut" }}
+          className="relative mx-auto w-full max-w-md lg:max-w-none"
+        >
+          <div className="absolute -inset-3 rounded-[2rem] border border-[#dbb671]/30" aria-hidden="true" />
+          <div className="relative aspect-[3/4] overflow-hidden rounded-[2rem] bg-[#111a2e] shadow-2xl">
+            <img
+              src={images.prince2}
+              alt={t("hol_name")}
+              className="h-full w-full object-cover object-top"
+            />
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0b1220] via-[#0b1220]/70 to-transparent p-6 pt-20">
+              <p className="flex items-center gap-2 text-lg font-extrabold">
+                <ShieldCheck className="h-5 w-5 text-[#dbb671]" />
+                {t("hol_name")}
+              </p>
+              <p className="mt-1 text-sm text-[#dbb671]">
+                {t("hol_designation")} · {t("hol_court")}
+              </p>
+            </div>
+          </div>
+        </motion.div>
+      </div>
     </section>
   );
 }
