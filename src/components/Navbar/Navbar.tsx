@@ -117,8 +117,8 @@ export default function Navbar() {
       <nav
         className={`transition-all duration-500 ease-in-out ${
           isScrolled || isMobileMenuOpen
-            ? "bg-[#0b1220]/95 backdrop-blur-xl py-2.5 sm:py-3 shadow-[0_16px_44px_rgba(0,0,0,0.45)] border-b border-[#dbb671]/35"
-            : "bg-[#0b1220]/80 backdrop-blur-md py-4 lg:py-5 border-b border-[#dbb671]/20"
+            ? "bg-[#0b1220] backdrop-blur-xl py-2.5 sm:py-3 shadow-[0_16px_44px_rgba(0,0,0,0.45)] border-b border-[#dbb671]/35"
+            : "bg-[#0b1220] backdrop-blur-md py-4 lg:py-5 border-b border-[#dbb671]/20"
         }`}
       >
         <div className="container flex items-center justify-between px-4 mx-auto sm:px-6 lg:px-8 max-w-[1400px]">

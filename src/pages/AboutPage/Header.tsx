@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ChevronRight } from "lucide-react";
 
 /**
- * Page hero header (About) — same props as the original local Header
+ * Page hero header (shared) — same props as the original local Header
  * ({ title: i18n key, image }) and the shared ui/Header, restyled to the
  * navy/gold redesign: image backdrop, gold diamond rule, breadcrumb.
  */
