@@ -24,7 +24,7 @@ export default function Services() {
     >
       <Message />
 
-      <div className="mx-auto mt-24 max-w-7xl px-5 sm:px-8 md:mt-32">
+      <div className="px-5 mx-auto mt-24 max-w-7xl sm:px-8 md:mt-32">
         <SectionHeading
           align="center"
           eyebrow={t("practice_area_heading")}
@@ -35,24 +35,29 @@ export default function Services() {
           })}
         />
 
-        <div className="mt-14 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+        <div className="grid grid-cols-1 gap-6 mt-14 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
           {servicesData.map((service, idx) => (
             <Reveal key={service.title}>
               <TiltCard className="h-full">
-                <article className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-8 shadow-sm transition-shadow duration-300 hover:shadow-xl">
+                <article className="relative flex flex-col h-full p-8 overflow-hidden transition-shadow duration-300 bg-white border shadow-sm group rounded-3xl border-slate-200/80 hover:shadow-xl">
                   <span
                     className="pointer-events-none absolute -right-2 -top-4 select-none text-7xl font-extrabold text-[#0b1220]/[0.05]"
                     aria-hidden="true"
                   >
                     {String(idx + 1).padStart(2, "0")}
                   </span>
-                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#0b1220] p-3.5">
-                    <img src={service.icon} alt="" className="h-full w-full object-contain" loading="lazy" />
+                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#dbb671]/20 ring-1 ring-[#dbb671]/40 p-3.5">
+                    <img
+                      src={service.icon}
+                      alt=""
+                      className="object-contain w-full h-full"
+                      loading="lazy"
+                    />
                   </div>
                   <h3 className="mt-6 text-xl font-extrabold tracking-tight text-[#0b1220]">
                     {t(service.title)}
                   </h3>
-                  <p className="mt-3 flex-1 leading-relaxed text-slate-600">
+                  <p className="flex-1 mt-3 leading-relaxed text-slate-600">
                     {t(service.description)}
                   </p>
                   <Link
