@@ -1,187 +1,194 @@
-// import { images } from "@/assets/assets";
-// import { BookOpen, LayoutDashboard, Newspaper, Users } from "lucide-react";
-// import { Link, Outlet } from "react-router-dom";
-
-// export default function DashboardLayoutV2() {
-//   const menuItems = [
-//     {
-//       name: "Dashboard Overview",
-//       icon: <LayoutDashboard size={16} />,
-//       path: "/dashboard-v2",
-//     },
-//     {
-//       name: "Blogs Management",
-//       icon: <BookOpen size={16} />,
-//       path: "/dashboard-v2/blogs",
-//     },
-//     {
-//       name: "Associates Members",
-//       icon: <Users size={16} />,
-//       path: "/dashboard-v2/members",
-//     },
-//     {
-//       name: "News Management",
-//       icon: <Newspaper size={16} />,
-//       path: "/dashboard-v2/news",
-//     },
-//   ];
-//   return (
-//     <div className="flex">
-//       <div className="flex flex-col w-2/12 h-screen gap-5 p-3 border-r border-black/10">
-//         <div className="flex items-center">
-//           <img src={images.logoV2} alt="Dashboard Layout V2" className="w-14" />
-//           <h4 className="text-xl font-bold">Admin Panel</h4>
-//         </div>
-
-//         <div>
-//           <ul>
-//             {menuItems.map((item) => (
-//               <li
-//                 key={item.name}
-//                 className="p-3 rounded-md hover:bg-gray-100 text-[#604B33]"
-//               >
-//                 <Link to={item.path} className="flex items-center gap-2">
-//                   {item.icon}
-//                   <span>{item.name}</span>
-//                 </Link>
-//               </li>
-//             ))}
-//           </ul>
-//         </div>
-//       </div>
-
-//       <div className="w-10/12 p-5">
-//         <Outlet />
-//       </div>
-//     </div>
-//   );
-// }
-
-import { useState } from "react";
-import { images } from "@/assets/assets";
+import { useCallback, useEffect, useState } from "react";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { SignOutButton, UserButton, useUser } from "@clerk/clerk-react";
 import {
+  BarChart3,
   BookOpen,
+  ExternalLink,
+  History,
   LayoutDashboard,
+  LogOut,
+  Mail,
+  Menu,
   Newspaper,
   Users,
-  Menu,
   X,
 } from "lucide-react";
-import { Link, Outlet, useLocation } from "react-router-dom";
+import { Toaster } from "react-hot-toast";
+import { images } from "@/assets/assets";
+import { contactApi } from "@/dashboardV2/adminApi";
+import { bnNum } from "@/dashboardV2/adminUi";
+
+/*
+ * DashboardLayoutV2 — light warm admin shell (approved demo design):
+ * white/cream sidebar, gold accent, Bangla labels, mobile drawer.
+ * Bangla: font-bengali, no letter-spacing/uppercase, line-height >= 1.6.
+ */
+
+const NAV = [
+  { to: "/dashboard-v2", label: "ড্যাশবোর্ড", icon: LayoutDashboard, end: true },
+  { to: "/dashboard-v2/blogs", label: "ব্লগ", icon: BookOpen, end: false },
+  { to: "/dashboard-v2/news", label: "নিউজ", icon: Newspaper, end: false },
+  { to: "/dashboard-v2/members", label: "অ্যাসোসিয়েটস", icon: Users, end: false },
+  { to: "/dashboard-v2/messages", label: "মেসেজ", icon: Mail, end: false },
+  { to: "/dashboard-v2/stats", label: "পরিসংখ্যান", icon: BarChart3, end: false },
+];
 
 export default function DashboardLayoutV2() {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [unread, setUnread] = useState(0);
   const location = useLocation();
+  const { user } = useUser();
 
-  const menuItems = [
-    {
-      name: "Dashboard Overview",
-      icon: <LayoutDashboard size={18} />,
-      path: "/dashboard-v2",
-    },
-    {
-      name: "Blogs Management",
-      icon: <BookOpen size={18} />,
-      path: "/dashboard-v2/blogs",
-    },
-    {
-      name: "Associates Members",
-      icon: <Users size={18} />,
-      path: "/dashboard-v2/members",
-    },
-    {
-      name: "News Management",
-      icon: <Newspaper size={18} />,
-      path: "/dashboard-v2/news",
-    },
-  ];
+  const refreshUnread = useCallback(async () => {
+    try {
+      setUnread(await contactApi.unreadCount());
+    } catch {
+      /* badge is best-effort; inbox page surfaces real errors */
+    }
+  }, []);
 
-  const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
+  useEffect(() => {
+    void refreshUnread();
+    const t = window.setInterval(() => void refreshUnread(), 60_000);
+    return () => window.clearInterval(t);
+  }, [refreshUnread, location.pathname]);
 
-  return (
-    <div className="flex min-h-screen bg-gray-50">
-      {/* --- Sidebar for Desktop --- */}
-      <aside className="sticky top-0 flex-col hidden w-64 h-screen gap-6 p-5 bg-white border-r lg:flex border-black/10">
-        <div className="flex items-center gap-3">
-          <img src={images.logoV2} alt="Logo" className="w-10" />
-          <h4 className="text-xl font-bold text-gray-800">Admin Panel</h4>
-        </div>
+  useEffect(() => setDrawerOpen(false), [location.pathname]);
 
-        <nav className="flex-1">
-          <ul className="space-y-1">
-            {menuItems.map((item) => (
-              <li key={item.name}>
-                <Link
-                  to={item.path}
-                  className={`flex items-center gap-3 p-3 rounded-lg transition-colors ${
-                    location.pathname === item.path
-                      ? "bg-[#604B33] text-white"
-                      : "text-[#604B33] hover:bg-gray-100"
-                  }`}
-                >
-                  {item.icon}
-                  <span className="font-medium">{item.name}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </aside>
-
-      {/* --- Mobile Header --- */}
-      <div className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between h-16 px-4 bg-white border-b lg:hidden border-black/10">
-        <div className="flex items-center gap-2">
-          <img src={images.logoV2} alt="Logo" className="w-8" />
-          <span className="font-bold">Admin</span>
-        </div>
-        <button onClick={toggleSidebar} className="p-2 text-gray-600">
-          {isSidebarOpen ? <X size={24} /> : <Menu size={24} />}
-        </button>
+  const sidebar = (
+    <div className="flex h-full flex-col">
+      {/* Brand */}
+      <div className="border-b border-[#eee3cb] px-5 pb-4 pt-6">
+        <img src={images.logoV2} alt="Shamiul Islam & Associates" className="h-12 w-12 rounded-full border border-[#dbb671] object-cover" />
+        <h2 className="mt-2.5 text-base font-extrabold leading-[1.6] text-[#0b1220]">
+          অ্যাডমিন প্যানেল
+        </h2>
+        <p className="text-[13px] leading-[1.6] text-[#a87f3d]">Shamiul Islam &amp; Associates</p>
       </div>
 
-      {/* --- Mobile Drawer Overlay --- */}
-      {isSidebarOpen && (
-        <div
-          className="fixed inset-0 z-40 lg:hidden bg-black/50"
-          onClick={toggleSidebar}
-        />
-      )}
+      {/* Nav */}
+      <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="অ্যাডমিন মেনু">
+        {NAV.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.end}
+            className={({ isActive }) =>
+              `relative my-0.5 flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[15px] font-semibold leading-[1.6] transition ${
+                isActive
+                  ? "bg-gradient-to-r from-[#dbb671]/35 to-[#dbb671]/10 text-[#0b1220] shadow-[0_4px_14px_rgba(195,154,82,0.18)] before:absolute before:-left-3 before:top-[20%] before:h-[60%] before:w-1 before:rounded before:bg-[#dbb671]"
+                  : "text-[#4a5872] hover:translate-x-0.5 hover:bg-[#dbb671]/15 hover:text-[#0b1220]"
+              }`
+            }
+          >
+            <item.icon className="h-5 w-5 shrink-0" />
+            <span>{item.label}</span>
+            {item.to.endsWith("/messages") && unread > 0 ? (
+              <span className="ml-auto rounded-full bg-[#c0392b] px-2 py-0.5 text-[11px] font-bold leading-[1.4] text-white">
+                {bnNum(unread)}
+              </span>
+            ) : null}
+          </NavLink>
+        ))}
 
-      {/* --- Mobile Sidebar Drawer --- */}
-      <aside
-        className={`fixed inset-y-0 left-0 w-64 bg-white z-50 transform transition-transform duration-300 ease-in-out lg:hidden ${isSidebarOpen ? "translate-x-0" : "-translate-x-full"}`}
-      >
-        <div className="flex flex-col h-full gap-6 p-5">
-          <div className="flex items-center justify-between">
-            <h4 className="text-xl font-bold">Menu</h4>
-            <button onClick={toggleSidebar}>
-              <X size={20} />
-            </button>
+        <div className="mx-3 my-4 border-t border-[#eee3cb]" />
+
+        <Link
+          to="/"
+          className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[15px] font-semibold leading-[1.6] text-[#4a5872] transition hover:bg-[#dbb671]/15 hover:text-[#0b1220]"
+        >
+          <ExternalLink className="h-5 w-5 shrink-0" />
+          ওয়েবসাইট দেখুন
+        </Link>
+        <Link
+          to="/dashboard/secure/admin-panel"
+          className="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[15px] font-semibold leading-[1.6] text-[#4a5872] transition hover:bg-[#dbb671]/15 hover:text-[#0b1220]"
+        >
+          <History className="h-5 w-5 shrink-0" />
+          পুরনো প্যানেল
+        </Link>
+      </nav>
+
+      {/* User / sign out (same Clerk pattern as old AppSideBar) */}
+      <div className="border-t border-[#eee3cb] px-5 py-4">
+        <div className="flex items-center gap-3">
+          <UserButton afterSignOutUrl="/" appearance={{ elements: { avatarBox: "h-9 w-9" } }} />
+          <div className="min-w-0 flex-1">
+            <b className="block truncate text-sm leading-[1.6] text-[#0b1220]">
+              {user?.fullName || user?.firstName || "অ্যাডমিন"}
+            </b>
+            <span className="block truncate text-[13px] leading-[1.6] text-[#7a8499]">
+              {user?.primaryEmailAddress?.emailAddress || ""}
+            </span>
           </div>
-          <nav>
-            <ul className="space-y-2">
-              {menuItems.map((item) => (
-                <li key={item.name} onClick={toggleSidebar}>
-                  <Link
-                    to={item.path}
-                    className="flex items-center gap-3 p-3 text-[#604B33] hover:bg-gray-100 rounded-lg"
-                  >
-                    {item.icon}
-                    <span>{item.name}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
         </div>
+        <SignOutButton>
+          <button
+            type="button"
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-[#e2dac8] bg-white px-4 py-2 font-bold leading-[1.6] text-[#c0392b] transition hover:border-red-300 hover:bg-red-50"
+          >
+            <LogOut className="h-4 w-4" />
+            লগ আউট
+          </button>
+        </SignOutButton>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="font-bengali flex min-h-screen bg-[#f5f2ec] text-[#16233d]">
+      {/* Desktop sidebar */}
+      <aside className="sticky top-0 hidden h-screen w-[262px] shrink-0 border-r border-[#eae2d0] bg-gradient-to-b from-white to-[#faf6ee] shadow-[6px_0_28px_rgba(120,96,48,0.07)] lg:block">
+        {sidebar}
       </aside>
 
-      {/* --- Main Content Area --- */}
-      <main className="flex-1 w-full p-4 mt-16 lg:w-auto lg:mt-0 md:p-8">
-        <div>
-          <Outlet />
+      {/* Mobile top bar */}
+      <div className="fixed inset-x-0 top-0 z-40 flex h-16 items-center gap-3 border-b border-[#e6dfd0] bg-[#f5f2ec]/90 px-4 backdrop-blur lg:hidden">
+        <button
+          type="button"
+          onClick={() => setDrawerOpen(true)}
+          aria-label="মেনু খুলুন"
+          className="grid h-10 w-10 place-items-center rounded-[10px] border border-[#e2dac8] bg-white text-[#0b1220] shadow-sm"
+        >
+          <Menu className="h-5 w-5" />
+        </button>
+        <img src={images.logoV2} alt="" className="h-9 w-9 rounded-full border border-[#dbb671] object-cover" />
+        <b className="leading-[1.6] text-[#0b1220]">অ্যাডমিন প্যানেল</b>
+        {unread > 0 ? (
+          <Link
+            to="/dashboard-v2/messages"
+            className="ml-auto rounded-full bg-[#c0392b] px-2.5 py-0.5 text-xs font-bold leading-[1.6] text-white"
+          >
+            {bnNum(unread)}টি নতুন মেসেজ
+          </Link>
+        ) : null}
+      </div>
+
+      {/* Mobile drawer */}
+      {drawerOpen ? (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <div className="absolute inset-0 bg-[#0b1220]/50" onClick={() => setDrawerOpen(false)} />
+          <aside className="absolute inset-y-0 left-0 w-[272px] bg-gradient-to-b from-white to-[#faf6ee] shadow-2xl">
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(false)}
+              aria-label="মেনু বন্ধ করুন"
+              className="absolute right-3 top-3 z-10 rounded-lg p-1.5 text-[#7a8499] transition hover:bg-[#f5f2ec]"
+            >
+              <X className="h-5 w-5" />
+            </button>
+            {sidebar}
+          </aside>
         </div>
+      ) : null}
+
+      {/* Main */}
+      <main className="min-w-0 flex-1 px-4 pb-16 pt-20 sm:px-6 lg:px-8 lg:pt-8">
+        <Outlet />
       </main>
+
+      <Toaster position="bottom-center" toastOptions={{ style: { fontFamily: "'Anek Bangla', sans-serif" } }} />
     </div>
   );
 }

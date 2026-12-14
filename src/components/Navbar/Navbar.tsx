@@ -22,6 +22,12 @@ import { useTranslation } from "react-i18next";
  * hidden on small screens and collapsed once the page is scrolled or the
  * mobile menu opens, so the fixed header height returns to the original.
  * Topbar strings are inline bn/en (no new locale keys required).
+ *
+ * Bangla typography: letter-spacing (tracking-*) + uppercase break Bangla
+ * conjuncts/matras (ভাঙ্গা ভাঙ্গা look) and leading-tight clips vowel signs,
+ * so every text element below is language-aware — bn gets tracking-normal,
+ * normal-case, leading-[1.7] and slightly larger text; en keeps the
+ * tracked-uppercase design. redesign.css also has a :lang(bn) safety net.
  */
 export default function Navbar() {
   const { t, i18n } = useTranslation();
@@ -29,6 +35,13 @@ export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const isBn = i18n.language === "bn";
+
+  // Keep <html lang> in sync (MainLayout does this too — harmless duplicate,
+  // guarantees the :lang(bn) font/letter-spacing rules in index.css +
+  // redesign.css apply even if the layout changes).
+  useEffect(() => {
+    document.documentElement.lang = i18n.language;
+  }, [i18n.language]);
 
   // Scroll logic
   useEffect(() => {
@@ -71,6 +84,7 @@ export default function Navbar() {
       variants={navbarVariants}
       initial="initial"
       animate="animate"
+      lang={isBn ? "bn" : "en"}
       className={`fixed top-0 left-0 w-full z-50 ${
         isBn ? "font-bengali" : "font-english"
       }`}
@@ -137,10 +151,22 @@ export default function Navbar() {
               </div>
             </div>
             <span className="flex flex-col">
-              <span className="text-xs sm:text-sm lg:text-[13px] xl:text-base font-extrabold tracking-widest text-white uppercase whitespace-nowrap drop-shadow-md leading-tight">
+              <span
+                className={`font-extrabold text-white whitespace-nowrap drop-shadow-md ${
+                  isBn
+                    ? "text-[13px] sm:text-[15px] lg:text-sm xl:text-[17px] tracking-normal normal-case leading-[1.7]"
+                    : "text-xs sm:text-sm lg:text-[13px] xl:text-base tracking-widest uppercase leading-tight"
+                }`}
+              >
                 {t("nav_logo")}
               </span>
-              <span className="hidden sm:block text-[9px] xl:text-[10px] font-semibold tracking-[0.22em] text-[#dbb671] uppercase whitespace-nowrap">
+              <span
+                className={`hidden sm:block font-semibold text-[#dbb671] whitespace-nowrap ${
+                  isBn
+                    ? "text-[10px] xl:text-[11px] tracking-normal normal-case leading-[1.7]"
+                    : "text-[9px] xl:text-[10px] tracking-[0.22em] uppercase"
+                }`}
+              >
                 {isBn
                   ? "আইনজীবী · বাংলাদেশ সুপ্রিম কোর্ট"
                   : "Advocate · Supreme Court of Bangladesh"}
@@ -163,7 +189,11 @@ export default function Navbar() {
                   >
                     <Link
                       to={item === "home" ? "/" : `/${item}`}
-                      className={`lg:text-xs xl:text-sm font-bold uppercase tracking-[0.15em] transition-colors duration-300 hover:text-[#dbb671] ${
+                      className={`font-bold transition-colors duration-300 hover:text-[#dbb671] ${
+                        isBn
+                          ? "lg:text-[13px] xl:text-[15px] tracking-normal normal-case leading-[1.7]"
+                          : "lg:text-xs xl:text-sm uppercase tracking-[0.15em]"
+                      } ${
                         isActive ? "text-[#dbb671]" : "text-gray-200"
                       }`}
                     >
@@ -202,7 +232,13 @@ export default function Navbar() {
                   className="w-3 h-3 transition-transform group-hover:scale-110"
                 />
               </div>
-              <span className="lg:text-[10px] xl:text-xs font-bold tracking-widest text-white uppercase whitespace-nowrap">
+              <span
+                className={`font-bold text-white whitespace-nowrap ${
+                  isBn
+                    ? "lg:text-[11px] xl:text-[13px] tracking-normal normal-case leading-[1.7]"
+                    : "lg:text-[10px] xl:text-xs tracking-widest uppercase"
+                }`}
+              >
                 {t("nav_phone_number")}
               </span>
             </a>
@@ -259,7 +295,11 @@ export default function Navbar() {
                       <Link
                         to={item === "home" ? "/" : `/${item}`}
                         onClick={() => setIsMobileMenuOpen(false)}
-                        className={`block text-base sm:text-lg md:text-xl font-bold uppercase tracking-[0.2em] transition-colors py-2 ${
+                        className={`block font-bold transition-colors py-2 ${
+                          isBn
+                            ? "text-lg sm:text-xl md:text-2xl tracking-normal normal-case leading-[1.7]"
+                            : "text-base sm:text-lg md:text-xl uppercase tracking-[0.2em]"
+                        } ${
                           isActive
                             ? "text-[#dbb671]"
                             : "text-gray-300 hover:text-white"
@@ -286,7 +326,13 @@ export default function Navbar() {
                   className="flex items-center justify-center w-full gap-3 py-3.5 sm:py-4 text-white transition-colors border rounded-xl bg-white/5 hover:bg-[#dbb671]/20 border-[#dbb671]/30 hover:border-[#dbb671]/60"
                 >
                   <img src={icons.call} alt="call" className="w-5 h-5" />
-                  <span className="text-sm font-bold tracking-widest uppercase sm:text-base">
+                  <span
+                    className={`font-bold ${
+                      isBn
+                        ? "text-base sm:text-lg tracking-normal normal-case leading-[1.7]"
+                        : "text-sm tracking-widest uppercase sm:text-base"
+                    }`}
+                  >
                     {t("nav_phone_number")}
                   </span>
                 </a>

@@ -31,6 +31,12 @@ import { useTranslation } from "react-i18next";
  */
 export default function Footer() {
   const { t, i18n } = useTranslation();
+  const isBn = i18n.language === "bn";
+  // Bangla: no letter-spacing/uppercase (breaks conjuncts/matras),
+  // taller line-height so vowel signs are not clipped. See Navbar.
+  const bnHead = isBn
+    ? "tracking-normal normal-case leading-[1.7]"
+    : "tracking-widest uppercase";
 
   return (
     <motion.footer
@@ -42,8 +48,9 @@ export default function Footer() {
         backgroundImage: `url(${images.footer})`,
       }}
       className={`relative text-white bg-center bg-no-repeat bg-cover ${
-        i18n.language === "bn" ? "font-bengali" : "font-english"
+        isBn ? "font-bengali" : "font-english"
       }`}
+      lang={isBn ? "bn" : "en"}
     >
       {/* --- Premium Dark Overlay (deep navy, demo footer) --- */}
       <div className="absolute inset-0 bg-linear-to-b from-[#0b1220]/97 via-[#070d18]/98 to-[#070d18]"></div>
@@ -65,11 +72,23 @@ export default function Footer() {
                 className="object-contain w-12 h-12 transition-transform duration-300 group-hover:scale-105"
               />
               <span className="flex flex-col">
-                <span className="text-lg font-bold leading-tight tracking-tight uppercase xl:text-xl drop-shadow-md">
+                <span
+                  className={`text-lg font-bold xl:text-xl drop-shadow-md ${
+                    isBn
+                      ? "tracking-normal normal-case leading-[1.7]"
+                      : "tracking-tight uppercase leading-tight"
+                  }`}
+                >
                   {t("nav_logo")}
                 </span>
-                <span className="text-[9px] xl:text-[10px] font-semibold tracking-[0.22em] text-[#dbb671] uppercase">
-                  {i18n.language === "bn"
+                <span
+                  className={`font-semibold text-[#dbb671] ${
+                    isBn
+                      ? "text-[10px] xl:text-[11px] tracking-normal normal-case leading-[1.7]"
+                      : "text-[9px] xl:text-[10px] tracking-[0.22em] uppercase"
+                  }`}
+                >
+                  {isBn
                     ? "আইনজীবী · বাংলাদেশ সুপ্রিম কোর্ট"
                     : "Advocate · Supreme Court of Bangladesh"}
                 </span>
@@ -126,7 +145,7 @@ export default function Footer() {
           {/* Column 2: Quick Links (2 cols) */}
           <div className="col-span-1 lg:col-span-2">
             <div className="mb-6">
-              <h5 className="text-base font-bold tracking-widest text-white uppercase">
+              <h5 className={`text-base font-bold text-white ${bnHead}`}>
                 {t("footer_quick_links")}
               </h5>
               <div className="w-10 h-[3px] mt-3 bg-linear-to-r from-[#dbb671] to-transparent rounded-full"></div>
@@ -152,7 +171,7 @@ export default function Footer() {
           {/* Column 3: Find Us (3 cols) */}
           <div className="col-span-1 lg:col-span-3">
             <div className="mb-6">
-              <h5 className="text-base font-bold tracking-widest text-white uppercase">
+              <h5 className={`text-base font-bold text-white ${bnHead}`}>
                 {t("footer_find_us")}
               </h5>
               <div className="w-10 h-[3px] mt-3 bg-linear-to-r from-[#dbb671] to-transparent rounded-full"></div>
@@ -192,7 +211,7 @@ export default function Footer() {
           {/* Column 4: Important Links (3 cols) */}
           <div className="col-span-1 lg:col-span-3">
             <div className="mb-6">
-              <h5 className="text-base font-bold tracking-widest text-white uppercase">
+              <h5 className={`text-base font-bold text-white ${bnHead}`}>
                 {t("footer_important_links")}
               </h5>
               <div className="w-10 h-[3px] mt-3 bg-linear-to-r from-[#dbb671] to-transparent rounded-full"></div>
