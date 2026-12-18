@@ -18,7 +18,12 @@ import TiltCard from "../../components/redesign/TiltCard";
    category chip or video embed here. Unused read-only TipTap editor dropped. */
 
 const stripHtml = (html: unknown): string =>
-  typeof html === "string" ? html.replace(/<[^>]*>?/gm, " ").replace(/\s+/g, " ").trim() : "";
+  typeof html === "string"
+    ? html
+        .replace(/<[^>]*>?/gm, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+    : "";
 
 export default function News() {
   const { t, i18n } = useTranslation();
@@ -27,7 +32,9 @@ export default function News() {
     t(key, { defaultValue: bn ? bnText : en });
 
   const params = useParams();
-  const { news, loading } = useGetSingleNews((params.slug || params.id) as string);
+  const { news, loading } = useGetSingleNews(
+    (params.slug || params.id) as string,
+  );
   const { news: allNews } = useGetNews();
 
   if (loading) return <BlogsPageLoading />;
@@ -35,7 +42,11 @@ export default function News() {
     return (
       <div className="rd-empty mx-auto max-w-3xl px-4 py-20 text-center">
         <p className="text-lg text-[#5b6472]">
-          {tr("rd_news_not_found", "News article not found.", "নিউজটি পাওয়া যায়নি।")}
+          {tr(
+            "rd_news_not_found",
+            "News article not found.",
+            "নিউজটি পাওয়া যায়নি।",
+          )}
         </p>
         <Link
           to="/news"
@@ -50,7 +61,8 @@ export default function News() {
   const sanitizedContent = DOMPurify.sanitize(
     typeof news.content === "string" ? news.content : "",
   );
-  const plainTextDescription = stripHtml(news.content).substring(0, 160) + "...";
+  const plainTextDescription =
+    stripHtml(news.content).substring(0, 160) + "...";
   const currentUrl = window.location.href;
 
   const jsonLd = {
@@ -147,12 +159,20 @@ export default function News() {
         />
 
         <div className="rd-share-row mt-10 border-t border-[#e7e0cf] pt-7">
-          <ShareButtons title={news.title} id={news._id as string} type="news" />
+          <ShareButtons
+            title={news.title}
+            id={news._id as string}
+            type="news"
+          />
           <Link
             to="/contact"
             className="rd-btn mt-5 inline-block rounded-full bg-gradient-to-br from-[#dbb671] to-[#c49a4a] px-7 py-3 font-bold text-[#141a26] transition hover:-translate-y-0.5 hover:shadow-[0_16px_34px_rgba(219,182,113,0.45)]"
           >
-            {tr("rd_consult_on_topic", "Get advice on this topic", "এই বিষয়ে পরামর্শ নিন")}
+            {tr(
+              "rd_consult_on_topic",
+              "Get advice on this topic",
+              "এই বিষয়ে পরামর্শ নিন",
+            )}
           </Link>
         </div>
       </article>
@@ -163,7 +183,7 @@ export default function News() {
           <div className="rd-wrap">
             <SectionHeading
               eyebrow={tr("rd_read_more_kicker", "Read more", "আরও পড়ুন")}
-              title={tr("rd_related_news", "More news & updates", "আরও নিউজ ও আপডেট")}
+              title={tr("rd_related_news", "More News", "আরও নিউজ")}
               align="center"
             />
             <div className="rd-grid3 mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8 lg:grid-cols-3">
@@ -171,7 +191,10 @@ export default function News() {
                 <Reveal key={n._id ?? n.slug ?? i} delay={i * 0.08}>
                   <TiltCard className="h-full">
                     <article className="rd-blog-card group flex h-full flex-col overflow-hidden rounded-[20px] border border-[#e7e0cf] bg-white transition duration-500 hover:-translate-y-1.5 hover:shadow-[0_28px_55px_rgba(11,18,32,0.16)]">
-                      <Link to={`/news/${n.slug || n._id || ""}`} className="relative block overflow-hidden">
+                      <Link
+                        to={`/news/${n.slug || n._id || ""}`}
+                        className="relative block overflow-hidden"
+                      >
                         {n.image?.url ? (
                           <img
                             src={n.image.url}
@@ -188,7 +211,10 @@ export default function News() {
                           <CalendarDays className="h-4 w-4" /> {n.date}
                         </p>
                         <h3 className="bangla text-xl font-bold leading-snug text-[#1c2433]">
-                          <Link to={`/news/${n.slug || n._id || ""}`} className="transition hover:text-[#c49a4a]">
+                          <Link
+                            to={`/news/${n.slug || n._id || ""}`}
+                            className="transition hover:text-[#c49a4a]"
+                          >
                             {n.title}
                           </Link>
                         </h3>
