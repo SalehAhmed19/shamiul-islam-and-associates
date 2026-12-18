@@ -20,7 +20,8 @@ import {
   shapeArea,
   faraizReport,
   faraizShares,
-  marriageFeeBreakdown,
+  divorceCost,
+  marriageCost,
   niDeadlines,
   shotangshoToKatha,
   type FaraizLandUnit,
@@ -73,8 +74,8 @@ const TOOLS: {
   {
     id: "marriage",
     icon: Heart,
-    title: "বিবাহ নিবন্ধন ফি",
-    desc: "দেনমোহর অনুযায়ী কাজির ফি",
+    title: "বিবাহ ও তালাক নিবন্ধন ফি",
+    desc: "দেনমোহর, যাতায়াত ও বিবিধসহ মোট খরচ",
   },
 ];
 
@@ -369,9 +370,15 @@ export default function Tools() {
     );
   }, [chequeDate, dishonourDate, noticeReceipt]);
 
-  /* ---- 4) Marriage fee ---- */
+  /* ---- 4) Marriage / divorce registration fee ---- */
+  const [feeMode, setFeeMode] = useState<"marriage" | "divorce">("marriage");
   const [denmohor, setDenmohor] = useState("300000");
-  const fee = useMemo(() => marriageFeeBreakdown(num(denmohor)), [denmohor]);
+  const [kaziDistance, setKaziDistance] = useState("5");
+  const marriage = useMemo(
+    () => marriageCost(num(denmohor), num(kaziDistance)),
+    [denmohor, kaziDistance],
+  );
+  const divorce = useMemo(() => divorceCost(num(kaziDistance)), [kaziDistance]);
 
   const active = TOOLS.find((t) => t.id === tool) ?? TOOLS[0];
   const ActiveIcon = active.icon;
@@ -382,8 +389,8 @@ export default function Tools() {
       lang="bn"
     >
       <SEO
-        title="আইনি টুলস হাব — জমি পরিমাপ, ফারায়েজ, NI Act, বিবাহ নিবন্ধন ফি | Adv Prince"
-        description="ফ্রি আইনি ক্যালকুলেটর: জমির পরিমাপ রূপান্তর (শতাংশ, কাঠা, বিঘা, একর), ফারায়েজ অনুযায়ী উত্তরাধিকারের অংশ ও জমির হিসাব, চেক ডিজঅনার (NI Act) মামলার সময়সীমা এবং দেনমোহর অনুযায়ী বিবাহ নিবন্ধন ফি।"
+        title="আইনি টুলস হাব — জমি পরিমাপ, ফারায়েজ, NI Act, বিবাহ ও তালাক নিবন্ধন ফি | Adv Prince"
+        description="ফ্রি আইনি ক্যালকুলেটর: জমির পরিমাপ রূপান্তর (শতাংশ, কাঠা, বিঘা, একর), ফারায়েজ অনুযায়ী উত্তরাধিকারের অংশ ও জমির হিসাব, চেক ডিজঅনার (NI Act) মামলার সময়সীমা এবং দেনমোহর, যাতায়াত ও বিবিধসহ বিবাহ ও তালাক নিবন্ধন ফি।"
         image=""
         url="https://www.advprince.com/tools"
       />
@@ -406,8 +413,8 @@ export default function Tools() {
             আইনি হিসাব এখন <span className="text-[#dbb671]">সহজ ও দ্রুত</span>
           </h1>
           <p className="max-w-2xl mx-auto mt-4 text-base leading-relaxed text-white/75 md:text-lg">
-            জমির পরিমাপ, ফারায়েজের অংশ, চেক ডিজঅনারের সময়সীমা ও বিবাহ নিবন্ধন
-            ফি — চারটি প্রয়োজনীয় ক্যালকুলেটর এক জায়গায়।
+            জমির পরিমাপ, ফারায়েজের অংশ, চেক ডিজঅনারের সময়সীমা ও বিবাহ-তালাক
+            নিবন্ধন ফি — চারটি প্রয়োজনীয় ক্যালকুলেটর এক জায়গায়।
           </p>
         </div>
       </div>
@@ -449,7 +456,7 @@ export default function Tools() {
               </>
             )}
             {tool === "ni" && "NI Act — চেক ডিজঅনার সময়সীমা"}
-            {tool === "marriage" && "বিবাহ নিবন্ধন ফি ক্যালকুলেটর"}
+            {tool === "marriage" && "বিবাহ ও তালাক নিবন্ধন ফি ক্যালকুলেটর"}
           </h2>
 
           {tool === "land" && (
@@ -1052,57 +1059,171 @@ export default function Tools() {
           )}
 
           {tool === "marriage" && (
-            <div className="rd-tools-grid">
-              <div>
-                <label className="rd-tools-label" htmlFor="denmohor">
-                  দেনমোহরের পরিমাণ (টাকা)
-                </label>
-                <input
-                  id="denmohor"
-                  className="rd-tools-input"
-                  type="number"
-                  min="0"
-                  step="any"
-                  value={denmohor}
-                  onChange={(e) => setDenmohor(e.target.value)}
-                />
-                <div className="rd-tools-note">
-                  সরকারি হার (Muslim Marriages and Divorces (Registration) Rules
-                  2009, ডিসেম্বর ২০২২ সংশোধনী): ৫ লাখ টাকা পর্যন্ত প্রতি ১,০০০
-                  টাকায় ১৪ টাকা, এরপর প্রতি অতিরিক্ত লাখে ১০০ টাকা, সর্বনিম্ন
-                  ২০০ টাকা। ভগ্নাংশ পূর্ণ ধরা হয়। রসিদ অবশ্যই নেবেন।
+            <>
+              <div
+                className="rd-tools-modes"
+                role="tablist"
+                aria-label="নিবন্ধনের ধরন"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={feeMode === "marriage"}
+                  className={feeMode === "marriage" ? "rd-tools-mode-on" : ""}
+                  onClick={() => setFeeMode("marriage")}
+                >
+                  বিবাহ নিবন্ধন
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={feeMode === "divorce"}
+                  className={feeMode === "divorce" ? "rd-tools-mode-on" : ""}
+                  onClick={() => setFeeMode("divorce")}
+                >
+                  তালাক নিবন্ধন
+                </button>
+              </div>
+              <div className="rd-tools-grid">
+                <div>
+                  {feeMode === "marriage" && (
+                    <>
+                      <label className="rd-tools-label" htmlFor="denmohor">
+                        দেনমোহরের পরিমাণ (টাকা)
+                      </label>
+                      <input
+                        id="denmohor"
+                        className="rd-tools-input"
+                        type="number"
+                        min="0"
+                        step="any"
+                        value={denmohor}
+                        onChange={(e) => setDenmohor(e.target.value)}
+                      />
+                    </>
+                  )}
+                  <label className="rd-tools-label" htmlFor="kaziDistance">
+                    কাজির যাতায়াতের দূরত্ব (কিলোমিটার)
+                  </label>
+                  <input
+                    id="kaziDistance"
+                    className="rd-tools-input"
+                    type="number"
+                    min="0"
+                    step="any"
+                    value={kaziDistance}
+                    onChange={(e) => setKaziDistance(e.target.value)}
+                  />
+                  <div className="rd-tools-note">
+                    {feeMode === "marriage" ? (
+                      <>
+                        নিবন্ধন ফির সরকারি হার (Muslim Marriages and Divorces
+                        (Registration) Rules 2009, ডিসেম্বর ২০২২ সংশোধনী): ৫ লাখ
+                        টাকা পর্যন্ত প্রতি ১,০০০ টাকায় ১৪ টাকা, এরপর প্রতি
+                        অতিরিক্ত লাখে ১০০ টাকা, সর্বনিম্ন ২০০ টাকা। ভগ্নাংশ
+                        পূর্ণ ধরা হয়। এর সঙ্গে কাজির যাতায়াত প্রতি কিলোমিটারে
+                        ২৫ টাকা ও বিবিধ খরচ ৫০ টাকা যোগ করা হয়েছে।
+                      </>
+                    ) : (
+                      <>
+                        তালাক নিবন্ধন ফি ১,০০০ টাকা, বিবিধ খরচ ২০০ টাকা এবং
+                        কাজির যাতায়াত প্রতি কিলোমিটারে ২৫ টাকা (সর্বনিম্ন ৫০
+                        টাকা) ধরা হয়েছে। সত্যায়িত কপি (certified copy) লাগলে
+                        অতিরিক্ত ৫০০ টাকা — এটি মোটের মধ্যে ধরা হয়নি।
+                      </>
+                    )}
+                    <br />
+                    ⚠️ যাতায়াত ও বিবিধ খরচ এলাকা/কাজি অফিসভেদে ভিন্ন হতে পারে —
+                    চূড়ান্ত অঙ্ক সংশ্লিষ্ট কাজি অফিস থেকে যাচাই করে নিন। রসিদ
+                    অবশ্যই নেবেন।
+                  </div>
+                </div>
+                <div className="rd-tools-result">
+                  {feeMode === "marriage" ? (
+                    <>
+                      <h3>বিবাহ নিবন্ধনের মোট খরচ</h3>
+                      <div className="rd-tools-big">{taka(marriage.total)}</div>
+                      <table>
+                        <tbody>
+                          <tr>
+                            <td>দেনমোহর</td>
+                            <td>{taka(num(denmohor))}</td>
+                          </tr>
+                          <tr>
+                            <td>নিবন্ধন ফি</td>
+                            <td>{taka(marriage.registrationFee)}</td>
+                          </tr>
+                          <tr>
+                            <td>
+                              কাজির যাতায়াত ({bn(num(kaziDistance))} কিমি ×
+                              ৳২৫)
+                            </td>
+                            <td>{taka(marriage.travelFee)}</td>
+                          </tr>
+                          <tr>
+                            <td>বিবিধ খরচ</td>
+                            <td>{taka(marriage.miscFee)}</td>
+                          </tr>
+                          <tr>
+                            <td>
+                              <strong>সর্বমোট</strong>
+                            </td>
+                            <td>
+                              <strong>{taka(marriage.total)}</strong>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                      <p>
+                        কাজির কাছ থেকে সরকারি রসিদ ও নিকাহনামার সত্যায়িত কপি
+                        নিন।
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <h3>তালাক নিবন্ধনের মোট খরচ</h3>
+                      <div className="rd-tools-big">{taka(divorce.total)}</div>
+                      <table>
+                        <tbody>
+                          <tr>
+                            <td>তালাক নিবন্ধন ফি</td>
+                            <td>{taka(divorce.registrationFee)}</td>
+                          </tr>
+                          <tr>
+                            <td>
+                              কাজির যাতায়াত ({bn(num(kaziDistance))} কিমি ×
+                              ৳২৫, সর্বনিম্ন ৳৫০)
+                            </td>
+                            <td>{taka(divorce.travelFee)}</td>
+                          </tr>
+                          <tr>
+                            <td>বিবিধ খরচ</td>
+                            <td>{taka(divorce.miscFee)}</td>
+                          </tr>
+                          <tr>
+                            <td>
+                              <strong>সর্বমোট</strong>
+                            </td>
+                            <td>
+                              <strong>{taka(divorce.total)}</strong>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td>সত্যায়িত কপি (লাগলে, মোটের বাইরে)</td>
+                            <td>{taka(divorce.certifiedCopyFee)}</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                      <p>
+                        সত্যায়িত কপি লাগলে মোটের সঙ্গে আরও{" "}
+                        {taka(divorce.certifiedCopyFee)} যোগ হবে। কাজির কাছ থেকে
+                        সরকারি রসিদ নিন।
+                      </p>
+                    </>
+                  )}
                 </div>
               </div>
-              <div className="rd-tools-result">
-                <h3>নিবন্ধন ফি</h3>
-                <div className="rd-tools-big">{taka(fee.total)}</div>
-                <table>
-                  <tbody>
-                    <tr>
-                      <td>দেনমোহর</td>
-                      <td>{taka(num(denmohor))}</td>
-                    </tr>
-                    <tr>
-                      <td>৫ লাখ পর্যন্ত অংশের ফি</td>
-                      <td>{taka(fee.firstPart)}</td>
-                    </tr>
-                    {fee.extraPart > 0 && (
-                      <tr>
-                        <td>অতিরিক্ত অংশের ফি</td>
-                        <td>{taka(fee.extraPart)}</td>
-                      </tr>
-                    )}
-                    <tr>
-                      <td>সর্বনিম্ন ফি</td>
-                      <td>৳২০০</td>
-                    </tr>
-                  </tbody>
-                </table>
-                <p>
-                  কাজির কাছ থেকে সরকারি রসিদ ও নিকাহনামার সত্যায়িত কপি নিন।
-                </p>
-              </div>
-            </div>
+            </>
           )}
         </div>
 

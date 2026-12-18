@@ -12,13 +12,23 @@
  * 3) NI Act 1881 ss.138/141 cheque-dishonour deadlines.
  * 4) Muslim marriage registration fee (Rules 2009, Dec 2022 amendment):
  *    ৳14 per ৳1,000 up to ৳5 lakh, then ৳100 per extra lakh, min ৳200.
+ *    Itemised total adds kazi travel (৳25/km) + miscellaneous ৳50.
+ *    Divorce registration: ৳1,000 + miscellaneous ৳200 + travel
+ *    (৳25/km, min ৳50); certified copy ৳500 extra (not in total).
+ *    Travel/miscellaneous figures must be verified with the kazi office.
  */
 
 /* ------------------------------------------------------------------ */
 /* 1) Land measurement — base unit: square feet                        */
 /* ------------------------------------------------------------------ */
 
-export type LandUnit = "sqft" | "shotangsho" | "katha" | "bigha" | "acre" | "hectare";
+export type LandUnit =
+  | "sqft"
+  | "shotangsho"
+  | "katha"
+  | "bigha"
+  | "acre"
+  | "hectare";
 
 export const LAND_UNITS: Record<LandUnit, { label: string; sqft: number }> = {
   sqft: { label: "বর্গফুট", sqft: 1 },
@@ -39,7 +49,10 @@ export const LAND_UNIT_ORDER: LandUnit[] = [
 ];
 
 /** Convert `value` in `unit` to every unit. Returns unit -> amount. */
-export function convertLand(value: number, unit: LandUnit): Record<LandUnit, number> {
+export function convertLand(
+  value: number,
+  unit: LandUnit,
+): Record<LandUnit, number> {
   const sqft = (Number.isFinite(value) ? value : 0) * LAND_UNITS[unit].sqft;
   const out = {} as Record<LandUnit, number>;
   (Object.keys(LAND_UNITS) as LandUnit[]).forEach((u) => {
@@ -75,17 +88,33 @@ export interface FaraizShares {
   unallocated?: number;
 }
 
-export function faraizShares(o: FaraizInput): { shares: FaraizShares; note: string } {
+export function faraizShares(o: FaraizInput): {
+  shares: FaraizShares;
+  note: string;
+} {
   const children = o.sons + o.daughters > 0;
   const fixed: FaraizShares = {};
-  if (o.spouse) fixed.spouse = o.deceased === "male" ? (children ? 1 / 8 : 1 / 4) : children ? 1 / 4 : 1 / 2;
+  if (o.spouse)
+    fixed.spouse =
+      o.deceased === "male"
+        ? children
+          ? 1 / 8
+          : 1 / 4
+        : children
+          ? 1 / 4
+          : 1 / 2;
   if (o.mother) {
     // ʿUmariyyatān: spouse + father + mother, no children ->
     // mother takes 1/3 of the remainder after the spouse.
-    fixed.mother = children ? 1 / 6 : o.spouse && o.father ? (1 - (fixed.spouse || 0)) / 3 : 1 / 3;
+    fixed.mother = children
+      ? 1 / 6
+      : o.spouse && o.father
+        ? (1 - (fixed.spouse || 0)) / 3
+        : 1 / 3;
   }
   if (o.father && children) fixed.father = 1 / 6;
-  if (o.daughters && !o.sons) fixed.daughters = o.daughters === 1 ? 1 / 2 : 2 / 3;
+  if (o.daughters && !o.sons)
+    fixed.daughters = o.daughters === 1 ? 1 / 2 : 2 / 3;
 
   const sum = Object.values(fixed).reduce((a, b) => a + (b || 0), 0);
   const shares: FaraizShares = { ...fixed };
@@ -96,7 +125,8 @@ export function faraizShares(o: FaraizInput): { shares: FaraizShares; note: stri
     (Object.keys(shares) as (keyof FaraizShares)[]).forEach((k) => {
       shares[k] = (shares[k] || 0) / sum;
     });
-    note = "আউল (ʿawl) প্রযোজ্য: নির্দিষ্ট অংশের যোগফল ১-এর বেশি হওয়ায় আনুপাতিকভাবে কমানো হয়েছে।";
+    note =
+      "আউল (ʿawl) প্রযোজ্য: নির্দিষ্ট অংশের যোগফল ১-এর বেশি হওয়ায় আনুপাতিকভাবে কমানো হয়েছে।";
   } else {
     const rem = 1 - sum;
     if (o.sons) {
@@ -209,6 +239,66 @@ export function marriageFeeBreakdown(denmohor: number): {
   return { total: marriageFee(d), firstPart, extraPart };
 }
 
+/** Kazi travel charge per kilometre (verify with the kazi office). */
+export const KAZI_TRAVEL_PER_KM = 25;
+export const MARRIAGE_MISC_FEE = 50;
+export const DIVORCE_REGISTRATION_FEE = 1000;
+export const DIVORCE_MISC_FEE = 200;
+export const DIVORCE_TRAVEL_MIN = 50;
+export const CERTIFIED_COPY_FEE = 500;
+
+const cleanKm = (km: number) => (Number.isFinite(km) ? Math.max(0, km) : 0);
+
+/** Itemised marriage cost: registration + travel + miscellaneous. */
+export function marriageCost(
+  denmohor: number,
+  distanceKm: number,
+): {
+  registrationFee: number;
+  firstPart: number;
+  extraPart: number;
+  travelFee: number;
+  miscFee: number;
+  total: number;
+} {
+  const fee = marriageFeeBreakdown(denmohor);
+  const travelFee = Math.round(cleanKm(distanceKm) * KAZI_TRAVEL_PER_KM);
+  const miscFee = fee.total > 0 ? MARRIAGE_MISC_FEE : 0;
+  return {
+    registrationFee: fee.total,
+    firstPart: fee.firstPart,
+    extraPart: fee.extraPart,
+    travelFee,
+    miscFee,
+    total: fee.total + travelFee + miscFee,
+  };
+}
+
+/**
+ * Itemised divorce registration cost: ৳1,000 registration +
+ * ৳200 miscellaneous + travel (৳25/km, minimum ৳50).
+ * Certified copy (৳500) is extra and NOT included in the total.
+ */
+export function divorceCost(distanceKm: number): {
+  registrationFee: number;
+  travelFee: number;
+  miscFee: number;
+  certifiedCopyFee: number;
+  total: number;
+} {
+  const travelFee = Math.max(
+    DIVORCE_TRAVEL_MIN,
+    Math.round(cleanKm(distanceKm) * KAZI_TRAVEL_PER_KM),
+  );
+  return {
+    registrationFee: DIVORCE_REGISTRATION_FEE,
+    travelFee,
+    miscFee: DIVORCE_MISC_FEE,
+    certifiedCopyFee: CERTIFIED_COPY_FEE,
+    total: DIVORCE_REGISTRATION_FEE + travelFee + DIVORCE_MISC_FEE,
+  };
+}
+
 /* ------------------------------------------------------------------ */
 /* 2b) Faraiz detailed report rows                                     */
 /* ------------------------------------------------------------------ */
@@ -268,7 +358,8 @@ export function shareFraction(share: number, maxDenominator = 10000): string {
 }
 
 const FIXED = "কুরআন-নির্ধারিত নির্দিষ্ট অংশ (ফারয)";
-const RESIDUARY = "অবশিষ্টাংশী (আসাবা) হিসেবে নির্দিষ্ট অংশ বণ্টনের পর অবশিষ্ট অংশ";
+const RESIDUARY =
+  "অবশিষ্টাংশী (আসাবা) হিসেবে নির্দিষ্ট অংশ বণ্টনের পর অবশিষ্ট অংশ";
 
 /**
  * Detailed faraiz report: one row per heir group with fraction, percent,
@@ -285,7 +376,9 @@ export function faraizReport(
   const children = o.sons + o.daughters > 0;
   const aul = note.includes("আউল");
   const radd = note.includes("রাদ্দ");
-  const land = Number.isFinite(totalShotangsho) ? Math.max(0, totalShotangsho) : 0;
+  const land = Number.isFinite(totalShotangsho)
+    ? Math.max(0, totalShotangsho)
+    : 0;
   const money = Number.isFinite(amount) ? Math.max(0, amount) : 0;
 
   const adjust = (base: string, isSpouse = false) =>
@@ -329,7 +422,12 @@ export function faraizReport(
       : children
         ? "সন্তান থাকায় স্বামীর নির্দিষ্ট অংশ ১/৪"
         : "সন্তান না থাকায় স্বামীর নির্দিষ্ট অংশ ১/২";
-    push(wife ? "স্ত্রী" : "স্বামী", 1, shares.spouse, adjust(`${FIXED}: ${base}`, true));
+    push(
+      wife ? "স্ত্রী" : "স্বামী",
+      1,
+      shares.spouse,
+      adjust(`${FIXED}: ${base}`, true),
+    );
   }
   if (o.father) {
     const rule = o.sons
@@ -349,7 +447,12 @@ export function faraizReport(
   }
   if (o.sons) {
     const rule = `${RESIDUARY}; ছেলে ও মেয়ের মধ্যে ২:১ অনুপাতে (ছেলে মেয়ের দ্বিগুণ)`;
-    push(`ছেলে × ${toBnDigits(o.sons)}`, o.sons, (shares.sonEach || 0) * o.sons, rule);
+    push(
+      `ছেলে × ${toBnDigits(o.sons)}`,
+      o.sons,
+      (shares.sonEach || 0) * o.sons,
+      rule,
+    );
     if (o.daughters) {
       push(
         `মেয়ে × ${toBnDigits(o.daughters)}`,
