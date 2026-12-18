@@ -1,20 +1,39 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Map, Scale, Receipt, Heart, MessageCircle } from "lucide-react";
+import {
+  Map,
+  Scale,
+  Receipt,
+  Heart,
+  MessageCircle,
+  FileImage,
+  FileText,
+} from "lucide-react";
 import SEO from "@/components/SEO";
 import {
   LAND_UNITS,
   LAND_UNIT_ORDER,
   LAND_TO_SHOTANGSHO,
+  SHAPES,
   convertLand,
+  shapeArea,
+  faraizReport,
   faraizShares,
   marriageFeeBreakdown,
   niDeadlines,
   shotangshoToKatha,
   type FaraizLandUnit,
   type LandUnit,
+  type LengthUnit,
+  type ShapeId,
 } from "./calculators";
+import {
+  FARAIZ_DISCLAIMER,
+  downloadFaraizPdf,
+  downloadFaraizPng,
+  type FaraizReportMeta,
+} from "./faraizReport";
 import "./tools.css";
 
 /**
@@ -54,6 +73,92 @@ const num = (s: string) => {
   return Number.isFinite(v) && v > 0 ? v : 0;
 };
 
+const SHAPE_DEFAULTS: Record<ShapeId, string[]> = {
+  rectangle: ["60", "40"],
+  triangleBase: ["50", "30"],
+  triangleSides: ["30", "40", "50"],
+  quadrilateral: ["40", "30", "40", "30", "50"],
+  trapezoid: ["60", "40", "30"],
+  circle: ["20"],
+};
+
+/** Small labelled diagram for the selected plot shape. */
+function ShapeDiagram({ shape }: { shape: ShapeId }) {
+  const common = {
+    fill: "rgba(219,182,113,0.18)",
+    stroke: "#c49a4a",
+    strokeWidth: 2.5,
+    strokeLinejoin: "round" as const,
+  };
+  const label = {
+    fill: "#16233f",
+    fontSize: 15,
+    fontWeight: 700,
+    fontFamily: "'Hind Siliguri',sans-serif",
+  };
+  const dash = { stroke: "#5b6b84", strokeWidth: 1.8, strokeDasharray: "5 4" };
+  return (
+    <svg
+      className="rd-tools-diagram"
+      viewBox="0 0 240 160"
+      role="img"
+      aria-label="জমির আকৃতির চিত্র"
+    >
+      {shape === "rectangle" && (
+        <>
+          <rect x="35" y="30" width="170" height="100" {...common} />
+          <text x="112" y="22" {...label}>দৈর্ঘ্য</text>
+          <text x="8" y="85" {...label}>প্রস্থ</text>
+        </>
+      )}
+      {shape === "triangleBase" && (
+        <>
+          <polygon points="35,130 205,130 150,30" {...common} />
+          <line x1="150" y1="30" x2="150" y2="130" {...dash} />
+          <text x="105" y="150" {...label}>ভূমি</text>
+          <text x="158" y="85" {...label}>উচ্চতা</text>
+        </>
+      )}
+      {shape === "triangleSides" && (
+        <>
+          <polygon points="35,130 205,130 120,30" {...common} />
+          <text x="55" y="75" {...label}>গ</text>
+          <text x="172" y="75" {...label}>খ</text>
+          <text x="112" y="150" {...label}>ক</text>
+        </>
+      )}
+      {shape === "quadrilateral" && (
+        <>
+          <polygon points="45,125 70,35 185,45 205,120" {...common} />
+          <line x1="45" y1="125" x2="185" y2="45" {...dash} />
+          <text x="38" y="145" {...label}>ক</text>
+          <text x="58" y="28" {...label}>খ</text>
+          <text x="188" y="38" {...label}>গ</text>
+          <text x="208" y="128" {...label}>ঘ</text>
+          <text x="108" y="78" {...label}>কর্ণ কগ</text>
+        </>
+      )}
+      {shape === "trapezoid" && (
+        <>
+          <polygon points="30,130 210,130 175,40 70,40" {...common} />
+          <line x1="70" y1="40" x2="70" y2="130" {...dash} />
+          <text x="95" y="32" {...label}>সমান্তরাল বাহু ২</text>
+          <text x="80" y="150" {...label}>সমান্তরাল বাহু ১</text>
+          <text x="76" y="90" {...label}>উচ্চতা</text>
+        </>
+      )}
+      {shape === "circle" && (
+        <>
+          <circle cx="120" cy="80" r="58" {...common} />
+          <line x1="120" y1="80" x2="178" y2="80" {...dash} />
+          <circle cx="120" cy="80" r="3.5" fill="#16233f" />
+          <text x="128" y="70" {...label}>ব্যাসার্ধ</text>
+        </>
+      )}
+    </svg>
+  );
+}
+
 export default function Tools() {
   const { i18n } = useTranslation();
   const isBn = i18n.language?.startsWith("bn");
@@ -82,6 +187,20 @@ export default function Tools() {
   const landResult = useMemo(
     () => convertLand(num(landVal), landUnit),
     [landVal, landUnit],
+  );
+  const [landMode, setLandMode] = useState<"convert" | "shape">("convert");
+  const [shape, setShape] = useState<ShapeId>("rectangle");
+  const [lengthUnit, setLengthUnit] = useState<LengthUnit>("ft");
+  const [shapeDims, setShapeDims] = useState<Record<ShapeId, string[]>>(SHAPE_DEFAULTS);
+  const shapeDef = SHAPES.find((s) => s.id === shape) ?? SHAPES[0];
+  const shapeResult = useMemo(
+    () =>
+      shapeArea(
+        shape,
+        shapeDef.fields.map((_, i) => num(shapeDims[shape][i] ?? "")),
+        lengthUnit,
+      ),
+    [shape, shapeDef, shapeDims, lengthUnit],
   );
 
   /* ---- 2) Faraiz ---- */
@@ -120,7 +239,34 @@ export default function Tools() {
       add(`মেয়ে × ${bn(daughtersN, 0)}${daughtersN > 1 ? " (প্রত্যেকে)" : ""}`, shares.daughterEach);
     if (daughtersN && !sonsN) add(`মেয়ে × ${bn(daughtersN, 0)} (মোট)`, shares.daughters);
     add("অবণ্টিত অবশিষ্ট", shares.unallocated);
-    return { rows, note, totalShot, amt };
+    const input = { deceased, spouse, sons: sonsN, daughters: daughtersN, father, mother };
+    const report = faraizReport(input, totalShot, amt);
+    const unitLabel =
+      totalLandUnit === "shotangsho"
+        ? "শতাংশ / শতক"
+        : totalLandUnit === "katha"
+          ? "কাঠা"
+          : totalLandUnit === "bigha"
+            ? "বিঘা"
+            : "একর";
+    const heirs = [
+      spouse ? (deceased === "male" ? "স্ত্রী" : "স্বামী") : "",
+      father ? "পিতা" : "",
+      mother ? "মাতা" : "",
+      sonsN ? `ছেলে ${bn(sonsN, 0)}` : "",
+      daughtersN ? `মেয়ে ${bn(daughtersN, 0)}` : "",
+    ]
+      .filter(Boolean)
+      .join(", ");
+    const now = new Date();
+    const meta: FaraizReportMeta = {
+      dateLabel: fmtDate(now),
+      deceasedLabel: deceased === "male" ? "পুরুষ" : "নারী",
+      heirsLabel: heirs || "—",
+      totalLandLabel: `${bn(num(totalLand), 3)} ${unitLabel}`,
+      fileDate: isoDate(now),
+    };
+    return { rows, note, totalShot, amt, report, meta };
   }, [deceased, spouse, sons, daughters, father, mother, totalLand, totalLandUnit, estate]);
 
   /* ---- 3) NI Act ---- */
@@ -217,53 +363,175 @@ export default function Tools() {
           </h2>
 
           {tool === "land" && (
-            <div className="rd-tools-grid">
-              <div>
-                <label className="rd-tools-label" htmlFor="landVal">পরিমাণ</label>
-                <input
-                  id="landVal"
-                  className="rd-tools-input"
-                  type="number"
-                  min="0"
-                  step="any"
-                  value={landVal}
-                  onChange={(e) => setLandVal(e.target.value)}
-                />
-                <label className="rd-tools-label" htmlFor="landUnit">একক</label>
-                <select
-                  id="landUnit"
-                  className="rd-tools-select"
-                  value={landUnit}
-                  onChange={(e) => setLandUnit(e.target.value as LandUnit)}
+            <>
+              <div className="rd-tools-modes" role="tablist" aria-label="জমি হিসাবের ধরন">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={landMode === "convert"}
+                  className={landMode === "convert" ? "rd-tools-mode-on" : ""}
+                  onClick={() => setLandMode("convert")}
                 >
-                  {LAND_UNIT_ORDER.map((u) => (
-                    <option key={u} value={u}>
-                      {LAND_UNITS[u].label}
-                    </option>
-                  ))}
-                </select>
-                <div className="rd-tools-note">
-                  ভিত্তি: ১ কাঠা = ৭২০ বর্গফুট, ১ বিঘা = ২০ কাঠা = ১৪,৪০০ বর্গফুট ≈ ৩৩.০৬
-                  শতাংশ, ১ একর = ১০০ শতাংশ = ৪৩,৫৬০ বর্গফুট, ১ হেক্টর = ২.৪৭১ একর।
-                  কাঠা/বিঘার মাপ এলাকাভেদে ভিন্ন হতে পারে — দলিল/খতিয়ানের শতাংশই চূড়ান্ত।
+                  একক রূপান্তর
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={landMode === "shape"}
+                  className={landMode === "shape" ? "rd-tools-mode-on" : ""}
+                  onClick={() => setLandMode("shape")}
+                >
+                  আকৃতি অনুযায়ী ক্ষেত্রফল
+                </button>
+              </div>
+
+              {landMode === "convert" ? (
+                <div className="rd-tools-grid">
+                  <div>
+                    <label className="rd-tools-label" htmlFor="landVal">পরিমাণ</label>
+                    <input
+                      id="landVal"
+                      className="rd-tools-input"
+                      type="number"
+                      min="0"
+                      step="any"
+                      value={landVal}
+                      onChange={(e) => setLandVal(e.target.value)}
+                    />
+                    <label className="rd-tools-label" htmlFor="landUnit">একক</label>
+                    <select
+                      id="landUnit"
+                      className="rd-tools-select"
+                      value={landUnit}
+                      onChange={(e) => setLandUnit(e.target.value as LandUnit)}
+                    >
+                      {LAND_UNIT_ORDER.map((u) => (
+                        <option key={u} value={u}>
+                          {LAND_UNITS[u].label}
+                        </option>
+                      ))}
+                    </select>
+                    <div className="rd-tools-note">
+                      ভিত্তি: ১ কাঠা = ৭২০ বর্গফুট, ১ বিঘা = ২০ কাঠা = ১৪,৪০০ বর্গফুট ≈ ৩৩.০৬
+                      শতাংশ, ১ একর = ১০০ শতাংশ = ৪৩,৫৬০ বর্গফুট, ১ হেক্টর = ২.৪৭১ একর।
+                      কাঠা/বিঘার মাপ এলাকাভেদে ভিন্ন হতে পারে — দলিল/খতিয়ানের শতাংশই চূড়ান্ত।
+                    </div>
+                  </div>
+                  <div className="rd-tools-result">
+                    <h3>রূপান্তরের ফলাফল</h3>
+                    <table>
+                      <tbody>
+                        {LAND_UNIT_ORDER.map((u) => (
+                          <tr key={u}>
+                            <td>{LAND_UNITS[u].label}</td>
+                            <td>
+                              <b>{bn(landResult[u])}</b>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
-              </div>
-              <div className="rd-tools-result">
-                <h3>রূপান্তরের ফলাফল</h3>
-                <table>
-                  <tbody>
-                    {LAND_UNIT_ORDER.map((u) => (
-                      <tr key={u}>
-                        <td>{LAND_UNITS[u].label}</td>
-                        <td>
-                          <b>{bn(landResult[u])}</b>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+              ) : (
+                <div className="rd-tools-grid">
+                  <div>
+                    <div className="rd-tools-row">
+                      <div>
+                        <label className="rd-tools-label" htmlFor="shape">জমির আকৃতি</label>
+                        <select
+                          id="shape"
+                          className="rd-tools-select"
+                          value={shape}
+                          onChange={(e) => setShape(e.target.value as ShapeId)}
+                        >
+                          {SHAPES.map((s) => (
+                            <option key={s.id} value={s.id}>
+                              {s.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="rd-tools-label" htmlFor="lengthUnit">মাপের একক</label>
+                        <select
+                          id="lengthUnit"
+                          className="rd-tools-select"
+                          value={lengthUnit}
+                          onChange={(e) => setLengthUnit(e.target.value as LengthUnit)}
+                        >
+                          <option value="ft">ফুট</option>
+                          <option value="m">মিটার</option>
+                        </select>
+                      </div>
+                    </div>
+                    <ShapeDiagram shape={shape} />
+                    <div className="rd-tools-row">
+                      {shapeDef.fields.map((field, i) => (
+                        <div key={field}>
+                          <label className="rd-tools-label" htmlFor={`dim-${i}`}>
+                            {field} ({lengthUnit === "ft" ? "ফুট" : "মিটার"})
+                          </label>
+                          <input
+                            id={`dim-${i}`}
+                            className="rd-tools-input"
+                            type="number"
+                            min="0"
+                            step="any"
+                            value={shapeDims[shape][i] ?? ""}
+                            onChange={(e) =>
+                              setShapeDims((prev) => {
+                                const next = [...prev[shape]];
+                                next[i] = e.target.value;
+                                return { ...prev, [shape]: next };
+                              })
+                            }
+                          />
+                        </div>
+                      ))}
+                    </div>
+                    <div className="rd-tools-note">
+                      {shapeDef.formula}। মাপগুলো জমির প্রকৃত মাপ অনুযায়ী দিন;
+                      অনিয়মিত চতুর্ভুজে বাহুগুলো পরপর (কখ, খগ, গঘ, ঘক) ও কর্ণ কগ মাপতে হবে।
+                    </div>
+                  </div>
+                  <div className="rd-tools-result">
+                    <h3>ক্ষেত্রফল</h3>
+                    {shapeResult ? (
+                      <table>
+                        <tbody>
+                          <tr>
+                            <td>বর্গফুট</td>
+                            <td><b>{bn(shapeResult.sqft)}</b></td>
+                          </tr>
+                          <tr>
+                            <td>শতাংশ / শতক</td>
+                            <td><b>{bn(shapeResult.shotangsho, 3)}</b></td>
+                          </tr>
+                          <tr>
+                            <td>কাঠা</td>
+                            <td><b>{bn(shapeResult.katha, 3)}</b></td>
+                          </tr>
+                          <tr>
+                            <td>বিঘা</td>
+                            <td><b>{bn(shapeResult.bigha, 4)}</b></td>
+                          </tr>
+                          <tr>
+                            <td>একর</td>
+                            <td><b>{bn(shapeResult.acre, 4)}</b></td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    ) : (
+                      <p>
+                        মাপগুলো ঠিকভাবে দিন — সব মাপ ধনাত্মক হতে হবে, আর ত্রিভুজের
+                        ক্ষেত্রে যেকোনো দুই বাহুর যোগফল তৃতীয় বাহুর চেয়ে বড় হতে হবে।
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
+            </>
           )}
 
           {tool === "faraez" && (
@@ -431,7 +699,99 @@ export default function Tools() {
                   </tbody>
                 </table>
                 {faraiz.note && <p>{faraiz.note}</p>}
+                <div className="rd-tools-downloads">
+                  <button
+                    type="button"
+                    className="rd-tools-dl"
+                    onClick={() => void downloadFaraizPng(faraiz.report, faraiz.meta)}
+                  >
+                    <FileImage size={18} aria-hidden="true" /> রিপোর্ট PNG ডাউনলোড
+                  </button>
+                  <button
+                    type="button"
+                    className="rd-tools-dl rd-tools-dl-gold"
+                    onClick={() => void downloadFaraizPdf(faraiz.report, faraiz.meta)}
+                  >
+                    <FileText size={18} aria-hidden="true" /> রিপোর্ট PDF ডাউনলোড
+                  </button>
+                </div>
               </div>
+            </div>
+          )}
+
+          {tool === "faraez" && (
+            <div className="rd-tools-report">
+              <div className="rd-tools-report-head">
+                <div>
+                  <b>Shamiul Islam &amp; Associates</b>
+                  <span>Adv Shamiul Islam Prince • advprince.com</span>
+                </div>
+                <span>তারিখ: {faraiz.meta.dateLabel}</span>
+              </div>
+              <h3>ফারায়েজ বণ্টন রিপোর্ট</h3>
+              <p className="rd-tools-report-summary">
+                মৃত ব্যক্তি: {faraiz.meta.deceasedLabel} • ওয়ারিশ: {faraiz.meta.heirsLabel} •
+                মোট জমি: {faraiz.meta.totalLandLabel} = {bn(faraiz.report.totalShotangsho, 3)}{" "}
+                শতাংশ ({bn(faraiz.report.totalKatha, 3)} কাঠা)
+                {faraiz.amt > 0 && <> • মোট টাকা: {taka(faraiz.amt)}</>}
+              </p>
+              <div className="rd-tools-report-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ওয়ারিশ</th>
+                      <th>অংশ</th>
+                      <th>শতকরা</th>
+                      <th>জমি (শতাংশ)</th>
+                      <th>জমি (কাঠা)</th>
+                      {faraiz.amt > 0 && <th>টাকা</th>}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {faraiz.report.rows.map((r) => (
+                      <tr key={r.label}>
+                        <td>
+                          {r.label}
+                          {r.count > 1 && (
+                            <small>
+                              প্রত্যেকে {bn(r.shareEach * 100)}% •{" "}
+                              {bn(r.landShotangshoEach, 3)} শতাংশ
+                              {faraiz.amt > 0 && r.moneyEach
+                                ? ` • ${taka(r.moneyEach)}`
+                                : ""}
+                            </small>
+                          )}
+                        </td>
+                        <td>{r.fraction}</td>
+                        <td>{bn(r.percent)}%</td>
+                        <td>{bn(r.landShotangsho, 3)}</td>
+                        <td>{bn(r.landKatha, 3)}</td>
+                        {faraiz.amt > 0 && <td>{taka(r.money || 0)}</td>}
+                      </tr>
+                    ))}
+                    <tr className="rd-tools-report-total">
+                      <td>মোট</td>
+                      <td>{faraiz.report.allocated >= 0.999999 ? "১" : "—"}</td>
+                      <td>{bn(faraiz.report.allocated * 100)}%</td>
+                      <td>{bn(faraiz.report.totalShotangsho * faraiz.report.allocated, 3)}</td>
+                      <td>{bn(faraiz.report.totalKatha * faraiz.report.allocated, 3)}</td>
+                      {faraiz.amt > 0 && (
+                        <td>{taka(faraiz.amt * faraiz.report.allocated)}</td>
+                      )}
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <h4>অংশের নিয়ম ও ব্যাখ্যা</h4>
+              <ul>
+                {faraiz.report.rows.map((r) => (
+                  <li key={r.label}>
+                    <b>{r.label}:</b> {r.rule}
+                  </li>
+                ))}
+              </ul>
+              {faraiz.note && <p className="rd-tools-report-note">{faraiz.note}</p>}
+              <p className="rd-tools-report-disclaimer">{FARAIZ_DISCLAIMER}</p>
             </div>
           )}
 
