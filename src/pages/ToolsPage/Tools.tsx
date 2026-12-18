@@ -18,19 +18,20 @@ import {
   SHAPES,
   convertLand,
   shapeArea,
-  faraizReport,
-  faraizShares,
+  faraizCalculate,
   divorceCost,
   marriageCost,
   niDeadlines,
-  shotangshoToKatha,
+  type FaraizBranch,
   type FaraizLandUnit,
+  type FaraizReportRow,
   type LandUnit,
   type LengthUnit,
   type ShapeId,
 } from "./calculators";
 import {
   FARAIZ_DISCLAIMER,
+  PIE_COLORS,
   downloadFaraizPdf,
   downloadFaraizPng,
   type FaraizReportMeta,
@@ -53,41 +54,17 @@ const TOOLS: {
   title: string;
   desc: string;
 }[] = [
-  {
-    id: "land",
-    icon: Map,
-    title: "জমি পরিমাপ",
-    desc: "শতাংশ, কাঠা, বিঘা, একর রূপান্তর",
-  },
-  {
-    id: "faraez",
-    icon: Scale,
-    title: "ফারায়েজ হিসাব",
-    desc: "ইসলামি উত্তরাধিকারের অংশ",
-  },
-  {
-    id: "ni",
-    icon: Receipt,
-    title: "NI Act সময়সীমা",
-    desc: "চেক ডিজঅনার মামলার ডেডলাইন",
-  },
-  {
-    id: "marriage",
-    icon: Heart,
-    title: "বিবাহ ও তালাক নিবন্ধন ফি",
-    desc: "দেনমোহর, যাতায়াত ও বিবিধসহ মোট খরচ",
-  },
+  { id: "land", icon: Map, title: "জমি পরিমাপ", desc: "শতাংশ, কাঠা, বিঘা, একর রূপান্তর" },
+  { id: "faraez", icon: Scale, title: "ফারায়েজ হিসাব", desc: "ইসলামি উত্তরাধিকারের অংশ" },
+  { id: "ni", icon: Receipt, title: "NI Act সময়সীমা", desc: "চেক ডিজঅনার মামলার ডেডলাইন" },
+  { id: "marriage", icon: Heart, title: "বিবাহ ও তালাক নিবন্ধন ফি", desc: "দেনমোহর, যাতায়াত ও বিবিধসহ মোট খরচ" },
 ];
 
 const bn = (n: number, digits = 2) =>
   Number(n).toLocaleString("bn-BD", { maximumFractionDigits: digits });
 const taka = (n: number) => "৳" + Math.round(n).toLocaleString("bn-BD");
 const fmtDate = (d: Date) =>
-  d.toLocaleDateString("bn-BD", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+  d.toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" });
 const isoDate = (d: Date) => {
   const x = new Date(d);
   x.setMinutes(x.getMinutes() - x.getTimezoneOffset());
@@ -132,74 +109,44 @@ function ShapeDiagram({ shape }: { shape: ShapeId }) {
       {shape === "rectangle" && (
         <>
           <rect x="35" y="30" width="170" height="100" {...common} />
-          <text x="112" y="22" {...label}>
-            দৈর্ঘ্য
-          </text>
-          <text x="8" y="85" {...label}>
-            প্রস্থ
-          </text>
+          <text x="112" y="22" {...label}>দৈর্ঘ্য</text>
+          <text x="8" y="85" {...label}>প্রস্থ</text>
         </>
       )}
       {shape === "triangleBase" && (
         <>
           <polygon points="35,130 205,130 150,30" {...common} />
           <line x1="150" y1="30" x2="150" y2="130" {...dash} />
-          <text x="105" y="150" {...label}>
-            ভূমি
-          </text>
-          <text x="158" y="85" {...label}>
-            উচ্চতা
-          </text>
+          <text x="105" y="150" {...label}>ভূমি</text>
+          <text x="158" y="85" {...label}>উচ্চতা</text>
         </>
       )}
       {shape === "triangleSides" && (
         <>
           <polygon points="35,130 205,130 120,30" {...common} />
-          <text x="55" y="75" {...label}>
-            গ
-          </text>
-          <text x="172" y="75" {...label}>
-            খ
-          </text>
-          <text x="112" y="150" {...label}>
-            ক
-          </text>
+          <text x="55" y="75" {...label}>গ</text>
+          <text x="172" y="75" {...label}>খ</text>
+          <text x="112" y="150" {...label}>ক</text>
         </>
       )}
       {shape === "quadrilateral" && (
         <>
           <polygon points="45,125 70,35 185,45 205,120" {...common} />
           <line x1="45" y1="125" x2="185" y2="45" {...dash} />
-          <text x="38" y="145" {...label}>
-            ক
-          </text>
-          <text x="58" y="28" {...label}>
-            খ
-          </text>
-          <text x="188" y="38" {...label}>
-            গ
-          </text>
-          <text x="208" y="128" {...label}>
-            ঘ
-          </text>
-          <text x="108" y="78" {...label}>
-            কর্ণ কগ
-          </text>
+          <text x="38" y="145" {...label}>ক</text>
+          <text x="58" y="28" {...label}>খ</text>
+          <text x="188" y="38" {...label}>গ</text>
+          <text x="208" y="128" {...label}>ঘ</text>
+          <text x="108" y="78" {...label}>কর্ণ কগ</text>
         </>
       )}
       {shape === "trapezoid" && (
         <>
           <polygon points="30,130 210,130 175,40 70,40" {...common} />
           <line x1="70" y1="40" x2="70" y2="130" {...dash} />
-          <text x="95" y="32" {...label}>
-            সমান্তরাল বাহু ২
-          </text>
-          <text x="80" y="150" {...label}>
-            সমান্তরাল বাহু ১
-          </text>
-          <text x="76" y="90" {...label}>
-            উচ্চতা
-          </text>
+          <text x="95" y="32" {...label}>সমান্তরাল বাহু ২</text>
+          <text x="80" y="150" {...label}>সমান্তরাল বাহু ১</text>
+          <text x="76" y="90" {...label}>উচ্চতা</text>
         </>
       )}
       {shape === "circle" && (
@@ -207,12 +154,63 @@ function ShapeDiagram({ shape }: { shape: ShapeId }) {
           <circle cx="120" cy="80" r="58" {...common} />
           <line x1="120" y1="80" x2="178" y2="80" {...dash} />
           <circle cx="120" cy="80" r="3.5" fill="#16233f" />
-          <text x="128" y="70" {...label}>
-            ব্যাসার্ধ
-          </text>
+          <text x="128" y="70" {...label}>ব্যাসার্ধ</text>
         </>
       )}
     </svg>
+  );
+}
+
+
+function CountField({ id, label, value, set }: {
+  id: string; label: string; value: string; set: (v: string) => void;
+}) {
+  return (
+    <div>
+      <label className="rd-tools-label" htmlFor={id}>{label}</label>
+      <input id={id} className="rd-tools-input" type="number" min="0" step="1"
+        value={value} onChange={(e) => set(e.target.value)} />
+    </div>
+  );
+}
+
+function YesNoField({ id, label, value, set }: {
+  id: string; label: string; value: boolean; set: (v: boolean) => void;
+}) {
+  return (
+    <div>
+      <label className="rd-tools-label" htmlFor={id}>{label}</label>
+      <select id={id} className="rd-tools-select" value={value ? "1" : "0"}
+        onChange={(e) => set(e.target.value === "1")}>
+        <option value="1">হ্যাঁ</option>
+        <option value="0">না</option>
+      </select>
+    </div>
+  );
+}
+
+/** Pie chart of heir shares with legend (conic-gradient, no deps). */
+function FaraizPie({ rows, light = false }: { rows: FaraizReportRow[]; light?: boolean }) {
+  if (!rows.length) return null;
+  let acc = 0;
+  const stops = rows.map((r, i) => {
+    const from = acc * 100;
+    acc += r.share;
+    return `${PIE_COLORS[i % PIE_COLORS.length]} ${from}% ${acc * 100}%`;
+  });
+  return (
+    <div className={`rd-tools-pie${light ? " rd-tools-pie-light" : ""}`}>
+      <div className="rd-tools-pie-chart" role="img" aria-label="ওয়ারিশদের অংশের পাই চার্ট"
+        style={{ background: `conic-gradient(${stops.join(", ")})` }} />
+      <ul className="rd-tools-pie-legend">
+        {rows.map((r, i) => (
+          <li key={r.key}>
+            <span style={{ background: PIE_COLORS[i % PIE_COLORS.length] }} />
+            {r.label.split(":")[0]} — {bn(r.percent)}%
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -248,8 +246,7 @@ export default function Tools() {
   const [landMode, setLandMode] = useState<"convert" | "shape">("convert");
   const [shape, setShape] = useState<ShapeId>("rectangle");
   const [lengthUnit, setLengthUnit] = useState<LengthUnit>("ft");
-  const [shapeDims, setShapeDims] =
-    useState<Record<ShapeId, string[]>>(SHAPE_DEFAULTS);
+  const [shapeDims, setShapeDims] = useState<Record<ShapeId, string[]>>(SHAPE_DEFAULTS);
   const shapeDef = SHAPES.find((s) => s.id === shape) ?? SHAPES[0];
   const shapeResult = useMemo(
     () =>
@@ -263,75 +260,78 @@ export default function Tools() {
 
   /* ---- 2) Faraiz ---- */
   const [totalLand, setTotalLand] = useState("100");
-  const [totalLandUnit, setTotalLandUnit] =
-    useState<FaraizLandUnit>("shotangsho");
+  const [totalLandUnit, setTotalLandUnit] = useState<FaraizLandUnit>("shotangsho");
   const [estate, setEstate] = useState("");
+  const [goldVori, setGoldVori] = useState("");
+  const [silverVori, setSilverVori] = useState("");
   const [deceased, setDeceased] = useState<"male" | "female">("male");
   const [spouse, setSpouse] = useState(true);
+  const [wives, setWives] = useState("1");
   const [sons, setSons] = useState("1");
   const [daughters, setDaughters] = useState("2");
   const [father, setFather] = useState(true);
   const [mother, setMother] = useState(true);
+  const [grandfather, setGrandfather] = useState(false);
+  const [paternalGrandmother, setPaternalGrandmother] = useState(false);
+  const [maternalGrandmother, setMaternalGrandmother] = useState(false);
+  const [fullBrothers, setFullBrothers] = useState("0");
+  const [fullSisters, setFullSisters] = useState("0");
+  const [paternalBrothers, setPaternalBrothers] = useState("0");
+  const [paternalSisters, setPaternalSisters] = useState("0");
+  const [maternalSiblings, setMaternalSiblings] = useState("0");
+  const [branches, setBranches] = useState<
+    { type: "son" | "daughter"; grandsons: string; granddaughters: string }[]
+  >([]);
+  const updateBranch = (
+    i: number,
+    patch: Partial<{ type: "son" | "daughter"; grandsons: string; granddaughters: string }>,
+  ) => setBranches(branches.map((b, j) => (j === i ? { ...b, ...patch } : b)));
 
   const faraiz = useMemo(() => {
-    const sonsN = Math.max(0, Math.floor(num(sons)));
-    const daughtersN = Math.max(0, Math.floor(num(daughters)));
-    const { shares, note } = faraizShares({
-      deceased,
-      spouse,
-      sons: sonsN,
-      daughters: daughtersN,
-      father,
-      mother,
-    });
+    const cnt = (v: string) => Math.max(0, Math.floor(num(v)));
+    const branchList: FaraizBranch[] = branches.map((b) => ({
+      type: b.type,
+      grandsons: cnt(b.grandsons),
+      granddaughters: cnt(b.granddaughters),
+    }));
     const totalShot = num(totalLand) * LAND_TO_SHOTANGSHO[totalLandUnit];
     const amt = num(estate);
-    const rows: { label: string; share: number }[] = [];
-    const add = (label: string, share?: number) => {
-      if (share) rows.push({ label, share });
-    };
-    add(deceased === "male" ? "স্ত্রী" : "স্বামী", shares.spouse);
-    add("পিতা", shares.father);
-    add("মাতা", shares.mother);
-    if (sonsN)
-      add(
-        `ছেলে × ${bn(sonsN, 0)}${sonsN > 1 ? " (প্রত্যেকে)" : ""}`,
-        shares.sonEach,
-      );
-    if (daughtersN && sonsN)
-      add(
-        `মেয়ে × ${bn(daughtersN, 0)}${daughtersN > 1 ? " (প্রত্যেকে)" : ""}`,
-        shares.daughterEach,
-      );
-    if (daughtersN && !sonsN)
-      add(`মেয়ে × ${bn(daughtersN, 0)} (মোট)`, shares.daughters);
-    add("অবণ্টিত অবশিষ্ট", shares.unallocated);
-    const input = {
-      deceased,
-      spouse,
-      sons: sonsN,
-      daughters: daughtersN,
-      father,
-      mother,
-    };
-    const report = faraizReport(input, totalShot, amt);
+    const gold = num(goldVori);
+    const silver = num(silverVori);
+    const report = faraizCalculate(
+      {
+        deceased, spouse,
+        wives: deceased === "male" && spouse ? Math.max(1, cnt(wives)) : undefined,
+        sons: cnt(sons), daughters: cnt(daughters), father, mother,
+        grandfather, paternalGrandmother, maternalGrandmother,
+        fullBrothers: cnt(fullBrothers), fullSisters: cnt(fullSisters),
+        paternalBrothers: cnt(paternalBrothers),
+        paternalSisters: cnt(paternalSisters),
+        maternalSiblings: cnt(maternalSiblings),
+        branches: branchList,
+      },
+      { landShotangsho: totalShot, goldVori: gold, silverVori: silver, money: amt },
+    );
     const unitLabel =
-      totalLandUnit === "shotangsho"
-        ? "শতাংশ / শতক"
-        : totalLandUnit === "katha"
-          ? "কাঠা"
-          : totalLandUnit === "bigha"
-            ? "বিঘা"
-            : "একর";
+      totalLandUnit === "shotangsho" ? "শতাংশ / শতক"
+      : totalLandUnit === "katha" ? "কাঠা"
+      : totalLandUnit === "bigha" ? "বিঘা" : "একর";
     const heirs = [
-      spouse ? (deceased === "male" ? "স্ত্রী" : "স্বামী") : "",
-      father ? "পিতা" : "",
-      mother ? "মাতা" : "",
-      sonsN ? `ছেলে ${bn(sonsN, 0)}` : "",
-      daughtersN ? `মেয়ে ${bn(daughtersN, 0)}` : "",
-    ]
-      .filter(Boolean)
-      .join(", ");
+      spouse ? (deceased === "male" ? `স্ত্রী ${bn(Math.max(1, cnt(wives)), 0)}` : "স্বামী") : "",
+      father ? "পিতা" : "", mother ? "মাতা" : "",
+      grandfather ? "দাদা" : "",
+      paternalGrandmother ? "দাদি" : "",
+      maternalGrandmother ? "নানি" : "",
+      cnt(sons) ? `ছেলে ${bn(cnt(sons), 0)}` : "",
+      cnt(daughters) ? `মেয়ে ${bn(cnt(daughters), 0)}` : "",
+      cnt(fullBrothers) ? `আপন ভাই ${bn(cnt(fullBrothers), 0)}` : "",
+      cnt(fullSisters) ? `আপন বোন ${bn(cnt(fullSisters), 0)}` : "",
+      cnt(paternalBrothers) ? `বৈমাত্রেয় ভাই ${bn(cnt(paternalBrothers), 0)}` : "",
+      cnt(paternalSisters) ? `বৈমাত্রেয় বোন ${bn(cnt(paternalSisters), 0)}` : "",
+      cnt(maternalSiblings) ? `বৈপিত্রেয় ভাই-বোন ${bn(cnt(maternalSiblings), 0)}` : "",
+      ...branchList.map((b, i) =>
+        `মৃত ${b.type === "son" ? "ছেলে" : "মেয়ে"}র শাখা ${bn(i + 1, 0)} (নাতি ${bn(b.grandsons, 0)}, নাতনি ${bn(b.granddaughters, 0)})`),
+    ].filter(Boolean).join(", ");
     const now = new Date();
     const meta: FaraizReportMeta = {
       dateLabel: fmtDate(now),
@@ -340,18 +340,11 @@ export default function Tools() {
       totalLandLabel: `${bn(num(totalLand), 3)} ${unitLabel}`,
       fileDate: isoDate(now),
     };
-    return { rows, note, totalShot, amt, report, meta };
-  }, [
-    deceased,
-    spouse,
-    sons,
-    daughters,
-    father,
-    mother,
-    totalLand,
-    totalLandUnit,
-    estate,
-  ]);
+    return { totalShot, amt, gold, silver, report, meta };
+  }, [deceased, spouse, wives, sons, daughters, father, mother, grandfather,
+      paternalGrandmother, maternalGrandmother, fullBrothers, fullSisters,
+      paternalBrothers, paternalSisters, maternalSiblings, branches,
+      totalLand, totalLandUnit, estate, goldVori, silverVori]);
 
   /* ---- 3) NI Act ---- */
   const [chequeDate, setChequeDate] = useState(() =>
@@ -384,10 +377,7 @@ export default function Tools() {
   const ActiveIcon = active.icon;
 
   return (
-    <section
-      className={`rd-page bg-[#f7f5ef] ${isBn ? "font-bengali" : "font-english"}`}
-      lang="bn"
-    >
+    <section className={`rd-page bg-[#f7f5ef] ${isBn ? "font-bengali" : "font-english"}`} lang="bn">
       <SEO
         title="আইনি টুলস হাব — জমি পরিমাপ, ফারায়েজ, NI Act, বিবাহ ও তালাক নিবন্ধন ফি | Adv Prince"
         description="ফ্রি আইনি ক্যালকুলেটর: জমির পরিমাপ রূপান্তর (শতাংশ, কাঠা, বিঘা, একর), ফারায়েজ অনুযায়ী উত্তরাধিকারের অংশ ও জমির হিসাব, চেক ডিজঅনার (NI Act) মামলার সময়সীমা এবং দেনমোহর, যাতায়াত ও বিবিধসহ বিবাহ ও তালাক নিবন্ধন ফি।"
@@ -398,8 +388,8 @@ export default function Tools() {
       {/* ---------- Banner ---------- */}
       <div className="rd-banner relative overflow-hidden bg-[#0b1220] pb-16 text-white">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(800px_400px_at_85%_0%,rgba(219,182,113,0.22),transparent_60%)]" />
-        <div className="relative text-center rd-wrap">
-          <nav className="mb-4 text-sm rd-crumb text-white/70">
+        <div className="rd-wrap relative text-center">
+          <nav className="rd-crumb mb-4 text-sm text-white/70">
             <Link to="/" className="transition hover:text-[#dbb671]">
               হোম
             </Link>
@@ -409,17 +399,17 @@ export default function Tools() {
           <p className="text-sm font-bold tracking-[0.2em] text-[#dbb671]">
             ADVPRINCE.COM • ফ্রি আইনি টুলস
           </p>
-          <h1 className="max-w-3xl mx-auto mt-3 text-4xl font-extrabold leading-snug md:text-6xl md:leading-snug">
+          <h1 className="mx-auto mt-3 max-w-3xl text-4xl font-extrabold leading-snug md:text-6xl md:leading-snug">
             আইনি হিসাব এখন <span className="text-[#dbb671]">সহজ ও দ্রুত</span>
           </h1>
-          <p className="max-w-2xl mx-auto mt-4 text-base leading-relaxed text-white/75 md:text-lg">
-            জমির পরিমাপ, ফারায়েজের অংশ, চেক ডিজঅনারের সময়সীমা ও বিবাহ-তালাক
-            নিবন্ধন ফি — চারটি প্রয়োজনীয় ক্যালকুলেটর এক জায়গায়।
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-white/75 md:text-lg">
+            জমির পরিমাপ, ফারায়েজের অংশ, চেক ডিজঅনারের সময়সীমা ও বিবাহ-তালাক নিবন্ধন ফি —
+            চারটি প্রয়োজনীয় ক্যালকুলেটর এক জায়গায়।
           </p>
         </div>
       </div>
 
-      <div className="pb-16 rd-wrap">
+      <div className="rd-wrap pb-16">
         {/* ---------- Tool cards ---------- */}
         <div className="rd-tools-cards" role="tablist" aria-label="আইনি টুলস">
           {TOOLS.map((t) => {
@@ -444,11 +434,7 @@ export default function Tools() {
         {/* ---------- Active panel ---------- */}
         <div className="rd-tools-panel" ref={panelRef}>
           <h2>
-            <ActiveIcon
-              className="rd-tools-icon"
-              size={30}
-              aria-hidden="true"
-            />
+            <ActiveIcon className="rd-tools-icon" size={30} aria-hidden="true" />
             {tool === "land" && "জমি পরিমাপ ক্যালকুলেটর"}
             {tool === "faraez" && (
               <>
@@ -461,11 +447,7 @@ export default function Tools() {
 
           {tool === "land" && (
             <>
-              <div
-                className="rd-tools-modes"
-                role="tablist"
-                aria-label="জমি হিসাবের ধরন"
-              >
+              <div className="rd-tools-modes" role="tablist" aria-label="জমি হিসাবের ধরন">
                 <button
                   type="button"
                   role="tab"
@@ -489,9 +471,7 @@ export default function Tools() {
               {landMode === "convert" ? (
                 <div className="rd-tools-grid">
                   <div>
-                    <label className="rd-tools-label" htmlFor="landVal">
-                      পরিমাণ
-                    </label>
+                    <label className="rd-tools-label" htmlFor="landVal">পরিমাণ</label>
                     <input
                       id="landVal"
                       className="rd-tools-input"
@@ -501,9 +481,7 @@ export default function Tools() {
                       value={landVal}
                       onChange={(e) => setLandVal(e.target.value)}
                     />
-                    <label className="rd-tools-label" htmlFor="landUnit">
-                      একক
-                    </label>
+                    <label className="rd-tools-label" htmlFor="landUnit">একক</label>
                     <select
                       id="landUnit"
                       className="rd-tools-select"
@@ -517,10 +495,9 @@ export default function Tools() {
                       ))}
                     </select>
                     <div className="rd-tools-note">
-                      ভিত্তি: ১ কাঠা = ৭২০ বর্গফুট, ১ বিঘা = ২০ কাঠা = ১৪,৪০০
-                      বর্গফুট ≈ ৩৩.০৬ শতাংশ, ১ একর = ১০০ শতাংশ = ৪৩,৫৬০ বর্গফুট,
-                      ১ হেক্টর = ২.৪৭১ একর। কাঠা/বিঘার মাপ এলাকাভেদে ভিন্ন হতে
-                      পারে — দলিল/খতিয়ানের শতাংশই চূড়ান্ত।
+                      ভিত্তি: ১ কাঠা = ৭২০ বর্গফুট, ১ বিঘা = ২০ কাঠা = ১৪,৪০০ বর্গফুট ≈ ৩৩.০৬
+                      শতাংশ, ১ একর = ১০০ শতাংশ = ৪৩,৫৬০ বর্গফুট, ১ হেক্টর = ২.৪৭১ একর।
+                      কাঠা/বিঘার মাপ এলাকাভেদে ভিন্ন হতে পারে — দলিল/খতিয়ানের শতাংশই চূড়ান্ত।
                     </div>
                   </div>
                   <div className="rd-tools-result">
@@ -544,9 +521,7 @@ export default function Tools() {
                   <div>
                     <div className="rd-tools-row">
                       <div>
-                        <label className="rd-tools-label" htmlFor="shape">
-                          জমির আকৃতি
-                        </label>
+                        <label className="rd-tools-label" htmlFor="shape">জমির আকৃতি</label>
                         <select
                           id="shape"
                           className="rd-tools-select"
@@ -561,16 +536,12 @@ export default function Tools() {
                         </select>
                       </div>
                       <div>
-                        <label className="rd-tools-label" htmlFor="lengthUnit">
-                          মাপের একক
-                        </label>
+                        <label className="rd-tools-label" htmlFor="lengthUnit">মাপের একক</label>
                         <select
                           id="lengthUnit"
                           className="rd-tools-select"
                           value={lengthUnit}
-                          onChange={(e) =>
-                            setLengthUnit(e.target.value as LengthUnit)
-                          }
+                          onChange={(e) => setLengthUnit(e.target.value as LengthUnit)}
                         >
                           <option value="ft">ফুট</option>
                           <option value="m">মিটার</option>
@@ -581,10 +552,7 @@ export default function Tools() {
                     <div className="rd-tools-row">
                       {shapeDef.fields.map((field, i) => (
                         <div key={field}>
-                          <label
-                            className="rd-tools-label"
-                            htmlFor={`dim-${i}`}
-                          >
+                          <label className="rd-tools-label" htmlFor={`dim-${i}`}>
                             {field} ({lengthUnit === "ft" ? "ফুট" : "মিটার"})
                           </label>
                           <input
@@ -607,8 +575,7 @@ export default function Tools() {
                     </div>
                     <div className="rd-tools-note">
                       {shapeDef.formula}। মাপগুলো জমির প্রকৃত মাপ অনুযায়ী দিন;
-                      অনিয়মিত চতুর্ভুজে বাহুগুলো পরপর (কখ, খগ, গঘ, ঘক) ও কর্ণ
-                      কগ মাপতে হবে।
+                      অনিয়মিত চতুর্ভুজে বাহুগুলো পরপর (কখ, খগ, গঘ, ঘক) ও কর্ণ কগ মাপতে হবে।
                     </div>
                   </div>
                   <div className="rd-tools-result">
@@ -618,41 +585,30 @@ export default function Tools() {
                         <tbody>
                           <tr>
                             <td>বর্গফুট</td>
-                            <td>
-                              <b>{bn(shapeResult.sqft)}</b>
-                            </td>
+                            <td><b>{bn(shapeResult.sqft)}</b></td>
                           </tr>
                           <tr>
                             <td>শতাংশ / শতক</td>
-                            <td>
-                              <b>{bn(shapeResult.shotangsho, 3)}</b>
-                            </td>
+                            <td><b>{bn(shapeResult.shotangsho, 3)}</b></td>
                           </tr>
                           <tr>
                             <td>কাঠা</td>
-                            <td>
-                              <b>{bn(shapeResult.katha, 3)}</b>
-                            </td>
+                            <td><b>{bn(shapeResult.katha, 3)}</b></td>
                           </tr>
                           <tr>
                             <td>বিঘা</td>
-                            <td>
-                              <b>{bn(shapeResult.bigha, 4)}</b>
-                            </td>
+                            <td><b>{bn(shapeResult.bigha, 4)}</b></td>
                           </tr>
                           <tr>
                             <td>একর</td>
-                            <td>
-                              <b>{bn(shapeResult.acre, 4)}</b>
-                            </td>
+                            <td><b>{bn(shapeResult.acre, 4)}</b></td>
                           </tr>
                         </tbody>
                       </table>
                     ) : (
                       <p>
-                        মাপগুলো ঠিকভাবে দিন — সব মাপ ধনাত্মক হতে হবে, আর
-                        ত্রিভুজের ক্ষেত্রে যেকোনো দুই বাহুর যোগফল তৃতীয় বাহুর
-                        চেয়ে বড় হতে হবে।
+                        মাপগুলো ঠিকভাবে দিন — সব মাপ ধনাত্মক হতে হবে, আর ত্রিভুজের
+                        ক্ষেত্রে যেকোনো দুই বাহুর যোগফল তৃতীয় বাহুর চেয়ে বড় হতে হবে।
                       </p>
                     )}
                   </div>
@@ -664,33 +620,17 @@ export default function Tools() {
           {tool === "faraez" && (
             <div className="rd-tools-grid">
               <div>
+                <h3 className="rd-tools-subhead">সম্পত্তি (ঋণ, দাফন খরচ ও ওসিয়ত বাদে)</h3>
                 <div className="rd-tools-row">
                   <div>
-                    <label className="rd-tools-label" htmlFor="totalLand">
-                      মোট জমির পরিমাণ
-                    </label>
-                    <input
-                      id="totalLand"
-                      className="rd-tools-input"
-                      type="number"
-                      min="0"
-                      step="any"
-                      value={totalLand}
-                      onChange={(e) => setTotalLand(e.target.value)}
-                    />
+                    <label className="rd-tools-label" htmlFor="totalLand">জমির পরিমাণ</label>
+                    <input id="totalLand" className="rd-tools-input" type="number" min="0" step="any"
+                      value={totalLand} onChange={(e) => setTotalLand(e.target.value)} />
                   </div>
                   <div>
-                    <label className="rd-tools-label" htmlFor="totalLandUnit">
-                      জমির একক
-                    </label>
-                    <select
-                      id="totalLandUnit"
-                      className="rd-tools-select"
-                      value={totalLandUnit}
-                      onChange={(e) =>
-                        setTotalLandUnit(e.target.value as FaraizLandUnit)
-                      }
-                    >
+                    <label className="rd-tools-label" htmlFor="totalLandUnit">জমির একক</label>
+                    <select id="totalLandUnit" className="rd-tools-select" value={totalLandUnit}
+                      onChange={(e) => setTotalLandUnit(e.target.value as FaraizLandUnit)}>
                       <option value="shotangsho">শতাংশ / শতক</option>
                       <option value="katha">কাঠা</option>
                       <option value="bigha">বিঘা</option>
@@ -698,232 +638,246 @@ export default function Tools() {
                     </select>
                   </div>
                 </div>
-                <label className="rd-tools-label" htmlFor="estate">
-                  মোট টাকার পরিমাণ (টাকা, ঐচ্ছিক) — ঋণ, দাফন খরচ ও ওসিয়ত বাদে
-                </label>
-                <input
-                  id="estate"
-                  className="rd-tools-input"
-                  type="number"
-                  min="0"
-                  step="any"
-                  placeholder="যেমন: 2400000"
-                  value={estate}
-                  onChange={(e) => setEstate(e.target.value)}
-                />
                 <div className="rd-tools-row">
                   <div>
-                    <label className="rd-tools-label" htmlFor="deceased">
-                      মৃত ব্যক্তি
-                    </label>
-                    <select
-                      id="deceased"
-                      className="rd-tools-select"
-                      value={deceased}
-                      onChange={(e) =>
-                        setDeceased(e.target.value as "male" | "female")
-                      }
-                    >
+                    <label className="rd-tools-label" htmlFor="goldVori">সোনা (ভরি, ঐচ্ছিক)</label>
+                    <input id="goldVori" className="rd-tools-input" type="number" min="0" step="any"
+                      placeholder="যেমন: 10" value={goldVori} onChange={(e) => setGoldVori(e.target.value)} />
+                  </div>
+                  <div>
+                    <label className="rd-tools-label" htmlFor="silverVori">রুপা (ভরি, ঐচ্ছিক)</label>
+                    <input id="silverVori" className="rd-tools-input" type="number" min="0" step="any"
+                      placeholder="যেমন: 20" value={silverVori} onChange={(e) => setSilverVori(e.target.value)} />
+                  </div>
+                </div>
+                <label className="rd-tools-label" htmlFor="estate">টাকার পরিমাণ (টাকা, ঐচ্ছিক)</label>
+                <input id="estate" className="rd-tools-input" type="number" min="0" step="any"
+                  placeholder="যেমন: 2400000" value={estate} onChange={(e) => setEstate(e.target.value)} />
+
+                <h3 className="rd-tools-subhead">ওয়ারিশ</h3>
+                <div className="rd-tools-row">
+                  <div>
+                    <label className="rd-tools-label" htmlFor="deceased">মৃত ব্যক্তি</label>
+                    <select id="deceased" className="rd-tools-select" value={deceased}
+                      onChange={(e) => setDeceased(e.target.value as "male" | "female")}>
                       <option value="male">পুরুষ</option>
                       <option value="female">নারী</option>
                     </select>
                   </div>
                   <div>
                     <label className="rd-tools-label" htmlFor="spouse">
-                      জীবিত স্ত্রী/স্বামী
+                      জীবিত {deceased === "male" ? "স্ত্রী" : "স্বামী"}
                     </label>
-                    <select
-                      id="spouse"
-                      className="rd-tools-select"
-                      value={spouse ? "1" : "0"}
-                      onChange={(e) => setSpouse(e.target.value === "1")}
-                    >
+                    <select id="spouse" className="rd-tools-select" value={spouse ? "1" : "0"}
+                      onChange={(e) => setSpouse(e.target.value === "1")}>
                       <option value="1">আছেন</option>
                       <option value="0">নেই</option>
                     </select>
                   </div>
                 </div>
+                {deceased === "male" && spouse && (
+                  <div>
+                    <label className="rd-tools-label" htmlFor="wives">স্ত্রীর সংখ্যা (সর্বোচ্চ ৪)</label>
+                    <input id="wives" className="rd-tools-input" type="number" min="1" max="4"
+                      value={wives} onChange={(e) => setWives(e.target.value)} />
+                  </div>
+                )}
                 <div className="rd-tools-row">
-                  <div>
-                    <label className="rd-tools-label" htmlFor="sons">
-                      ছেলের সংখ্যা
-                    </label>
-                    <input
-                      id="sons"
-                      className="rd-tools-input"
-                      type="number"
-                      min="0"
-                      value={sons}
-                      onChange={(e) => setSons(e.target.value)}
-                    />
-                  </div>
-                  <div>
-                    <label className="rd-tools-label" htmlFor="daughters">
-                      মেয়ের সংখ্যা
-                    </label>
-                    <input
-                      id="daughters"
-                      className="rd-tools-input"
-                      type="number"
-                      min="0"
-                      value={daughters}
-                      onChange={(e) => setDaughters(e.target.value)}
-                    />
-                  </div>
+                  <CountField id="sons" label="জীবিত ছেলের সংখ্যা" value={sons} set={setSons} />
+                  <CountField id="daughters" label="জীবিত মেয়ের সংখ্যা" value={daughters} set={setDaughters} />
                 </div>
                 <div className="rd-tools-row">
-                  <div>
-                    <label className="rd-tools-label" htmlFor="father">
-                      পিতা জীবিত?
-                    </label>
-                    <select
-                      id="father"
-                      className="rd-tools-select"
-                      value={father ? "1" : "0"}
-                      onChange={(e) => setFather(e.target.value === "1")}
-                    >
-                      <option value="1">হ্যাঁ</option>
-                      <option value="0">না</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="rd-tools-label" htmlFor="mother">
-                      মাতা জীবিত?
-                    </label>
-                    <select
-                      id="mother"
-                      className="rd-tools-select"
-                      value={mother ? "1" : "0"}
-                      onChange={(e) => setMother(e.target.value === "1")}
-                    >
-                      <option value="1">হ্যাঁ</option>
-                      <option value="0">না</option>
-                    </select>
-                  </div>
+                  <YesNoField id="father" label="পিতা জীবিত?" value={father} set={setFather} />
+                  <YesNoField id="mother" label="মাতা জীবিত?" value={mother} set={setMother} />
                 </div>
+                <div className="rd-tools-row">
+                  <YesNoField id="grandfather" label="দাদা জীবিত?" value={grandfather} set={setGrandfather} />
+                  <YesNoField id="paternalGrandmother" label="দাদি জীবিত?" value={paternalGrandmother} set={setPaternalGrandmother} />
+                </div>
+                <div className="rd-tools-row">
+                  <YesNoField id="maternalGrandmother" label="নানি জীবিত?" value={maternalGrandmother} set={setMaternalGrandmother} />
+                  <CountField id="maternalSiblings" label="বৈপিত্রেয় ভাই-বোন (মায়ের দিকের)" value={maternalSiblings} set={setMaternalSiblings} />
+                </div>
+                <div className="rd-tools-row">
+                  <CountField id="fullBrothers" label="আপন ভাইয়ের সংখ্যা" value={fullBrothers} set={setFullBrothers} />
+                  <CountField id="fullSisters" label="আপন বোনের সংখ্যা" value={fullSisters} set={setFullSisters} />
+                </div>
+                <div className="rd-tools-row">
+                  <CountField id="paternalBrothers" label="বৈমাত্রেয় ভাই (বাবার দিকের)" value={paternalBrothers} set={setPaternalBrothers} />
+                  <CountField id="paternalSisters" label="বৈমাত্রেয় বোন (বাবার দিকের)" value={paternalSisters} set={setPaternalSisters} />
+                </div>
+
+                <h3 className="rd-tools-subhead">মৃত সন্তানের শাখা (MFLO ১৯৬১, ধারা ৪)</h3>
+                <p className="rd-tools-hint">
+                  ছেলে বা মেয়ে আগেই মারা গিয়ে থাকলে তাঁর সন্তানরা (নাতি-নাতনি) শাখা হিসেবে
+                  সেই মৃত সন্তানের অংশ পাবেন। প্রতিটি মৃত সন্তানের জন্য একটি করে শাখা যোগ করুন।
+                </p>
+                {branches.map((b, i) => (
+                  <div className="rd-tools-branch" key={i}>
+                    <div className="rd-tools-row">
+                      <div>
+                        <label className="rd-tools-label">শাখা {bn(i + 1, 0)}: মৃত সন্তান</label>
+                        <select className="rd-tools-select" value={b.type}
+                          onChange={(e) => updateBranch(i, { type: e.target.value as "son" | "daughter" })}>
+                          <option value="son">মৃত ছেলে</option>
+                          <option value="daughter">মৃত মেয়ে</option>
+                        </select>
+                      </div>
+                      <CountField id={`branch-gs-${i}`} label="তাঁর ছেলে (নাতি)" value={b.grandsons}
+                        set={(v) => updateBranch(i, { grandsons: v })} />
+                    </div>
+                    <div className="rd-tools-row">
+                      <CountField id={`branch-gd-${i}`} label="তাঁর মেয়ে (নাতনি)" value={b.granddaughters}
+                        set={(v) => updateBranch(i, { granddaughters: v })} />
+                      <div>
+                        <label className="rd-tools-label">&nbsp;</label>
+                        <button type="button" className="rd-tools-remove"
+                          onClick={() => setBranches(branches.filter((_, j) => j !== i))}>
+                          শাখা মুছুন
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                <button type="button" className="rd-tools-add"
+                  onClick={() => setBranches([...branches, { type: "son", grandsons: "1", granddaughters: "0" }])}>
+                  + মৃত সন্তানের শাখা যোগ করুন
+                </button>
+
                 <div className="rd-tools-note">
-                  ⚠️ এটি সাধারণ ধারণার জন্য সরলীকৃত হিসাব, আইনি পরামর্শ নয়।
-                  ভাই-বোন, দাদা-দাদি, নাতি-নাতনি (Muslim Family Laws Ordinance
-                  1961, ধারা ৪) থাকলে হিসাব বদলাতে পারে। বণ্টনের আগে আইনজীবীর
-                  পরামর্শ নিন। জমির রূপান্তরে ১ কাঠা = ৭২০ বর্গফুট ধরা হয়েছে (১
-                  কাঠা ≈ ১.৬৫৩ শতাংশ); এলাকাভেদে ভিন্ন হলে দলিলের শতাংশ ব্যবহার
-                  করুন।
+                  ⚠️ হানাফি মাজহাব অনুযায়ী হিসাব (দাদা পিতার স্থানে ভাই-বোনদের হজব করেন)।
+                  এটি সাধারণ ধারণার জন্য, আইনি পরামর্শ নয়। এই তালিকার বাইরের আত্মীয় থাকলে
+                  হিসাব বদলাতে পারে। জমির রূপান্তরে ১ কাঠা = ৭২০ বর্গফুট ধরা হয়েছে;
+                  এলাকাভেদে ভিন্ন হলে দলিলের শতাংশ ব্যবহার করুন।
                 </div>
               </div>
+
               <div className="rd-tools-result">
                 <h3>অংশের হিসাব</h3>
-                <p>
-                  মোট জমি: <b>{bn(faraiz.totalShot, 3)} শতাংশ</b> (
-                  {bn(shotangshoToKatha(faraiz.totalShot), 3)} কাঠা)
-                  {faraiz.amt > 0 && (
-                    <>
-                      {" "}
-                      • মোট টাকা: <b>{taka(faraiz.amt)}</b>
-                    </>
-                  )}
-                </p>
-                <table>
-                  <thead>
-                    <tr>
-                      <th>ওয়ারিশ</th>
-                      <th>অংশ</th>
-                      <th>জমি (শতাংশ)</th>
-                      <th>জমি (কাঠা)</th>
-                      {faraiz.amt > 0 && <th>টাকা</th>}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {faraiz.rows.map((r) => {
-                      const shot = faraiz.totalShot * r.share;
-                      return (
-                        <tr key={r.label}>
-                          <td>{r.label}</td>
-                          <td>{bn(r.share * 100)}%</td>
-                          <td>{bn(shot, 3)} শতাংশ</td>
-                          <td>{bn(shotangshoToKatha(shot), 3)} কাঠা</td>
-                          {faraiz.amt > 0 && (
-                            <td>{taka(faraiz.amt * r.share)}</td>
-                          )}
+                {faraiz.report.errors.length > 0 ? (
+                  <ul className="rd-tools-errors">
+                    {faraiz.report.errors.map((e) => <li key={e}>{e}</li>)}
+                  </ul>
+                ) : (
+                  <>
+                    <p>
+                      মোট সম্পত্তি:{" "}
+                      {[
+                        faraiz.totalShot > 0 ? `${bn(faraiz.totalShot, 3)} শতাংশ জমি` : "",
+                        faraiz.gold > 0 ? `${bn(faraiz.gold, 3)} ভরি সোনা` : "",
+                        faraiz.silver > 0 ? `${bn(faraiz.silver, 3)} ভরি রুপা` : "",
+                        faraiz.amt > 0 ? taka(faraiz.amt) : "",
+                      ].filter(Boolean).join(" • ") || "শুধু অংশের হিসাব"}
+                    </p>
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>ওয়ারিশ</th><th>অংশ</th>
+                          {faraiz.totalShot > 0 && <th>জমি (শতাংশ)</th>}
+                          {faraiz.gold > 0 && <th>সোনা (ভরি)</th>}
+                          {faraiz.silver > 0 && <th>রুপা (ভরি)</th>}
+                          {faraiz.amt > 0 && <th>টাকা</th>}
                         </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-                {faraiz.note && <p>{faraiz.note}</p>}
-                <div className="rd-tools-downloads">
-                  <button
-                    type="button"
-                    className="rd-tools-dl"
-                    onClick={() =>
-                      void downloadFaraizPng(faraiz.report, faraiz.meta)
-                    }
-                  >
-                    <FileImage size={18} aria-hidden="true" /> রিপোর্ট PNG
-                    ডাউনলোড
-                  </button>
-                  <button
-                    type="button"
-                    className="rd-tools-dl rd-tools-dl-gold"
-                    onClick={() =>
-                      void downloadFaraizPdf(faraiz.report, faraiz.meta)
-                    }
-                  >
-                    <FileText size={18} aria-hidden="true" /> রিপোর্ট PDF
-                    ডাউনলোড
-                  </button>
-                </div>
+                      </thead>
+                      <tbody>
+                        {faraiz.report.rows.map((r) => (
+                          <tr key={r.key}>
+                            <td>{r.label}</td>
+                            <td>{r.fraction} ({bn(r.percent)}%)</td>
+                            {faraiz.totalShot > 0 && <td>{bn(r.landShotangsho, 3)}</td>}
+                            {faraiz.gold > 0 && <td>{bn(r.goldVori, 3)}</td>}
+                            {faraiz.silver > 0 && <td>{bn(r.silverVori, 3)}</td>}
+                            {faraiz.amt > 0 && <td>{taka(r.money || 0)}</td>}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    <FaraizPie rows={faraiz.report.rows} />
+                    <h4 className="rd-tools-steps-head">হিসাবের ধাপ</h4>
+                    <ol className="rd-tools-steps">
+                      {faraiz.report.steps.map((s, i) => <li key={i}>{s}</li>)}
+                    </ol>
+                    {faraiz.report.blocked.length > 0 && (
+                      <>
+                        <h4 className="rd-tools-steps-head">হজব (বঞ্চিত ওয়ারিশ)</h4>
+                        <ul className="rd-tools-steps">
+                          {faraiz.report.blocked.map((b) => <li key={b}>{b}</li>)}
+                        </ul>
+                      </>
+                    )}
+                    <div className="rd-tools-downloads">
+                      <button type="button" className="rd-tools-dl"
+                        onClick={() => void downloadFaraizPng(faraiz.report, faraiz.meta)}>
+                        <FileImage size={18} aria-hidden="true" /> রিপোর্ট PNG ডাউনলোড
+                      </button>
+                      <button type="button" className="rd-tools-dl rd-tools-dl-gold"
+                        onClick={() => void downloadFaraizPdf(faraiz.report, faraiz.meta)}>
+                        <FileText size={18} aria-hidden="true" /> রিপোর্ট PDF ডাউনলোড
+                      </button>
+                    </div>
+                  </>
+                )}
               </div>
             </div>
           )}
 
-          {tool === "faraez" && (
+          {tool === "faraez" && faraiz.report.errors.length === 0 && (
             <div className="rd-tools-report">
               <div className="rd-tools-report-head">
                 <div>
                   <b>Shamiul Islam &amp; Associates</b>
                   <span>Adv Shamiul Islam Prince • advprince.com</span>
                 </div>
+                <div className="rd-tools-report-addr">
+                  Room B15, Nahar Complex,<br />25/1 Court House Street, Dhaka-1100
+                </div>
+              </div>
+              <div className="rd-tools-report-title">
+                <h3>ফারায়েজ বণ্টন রিপোর্ট</h3>
                 <span>তারিখ: {faraiz.meta.dateLabel}</span>
               </div>
-              <h3>ফারায়েজ বণ্টন রিপোর্ট</h3>
               <p className="rd-tools-report-summary">
-                মৃত ব্যক্তি: {faraiz.meta.deceasedLabel} • ওয়ারিশ:{" "}
-                {faraiz.meta.heirsLabel} • মোট জমি: {faraiz.meta.totalLandLabel}{" "}
-                = {bn(faraiz.report.totalShotangsho, 3)} শতাংশ (
-                {bn(faraiz.report.totalKatha, 3)} কাঠা)
-                {faraiz.amt > 0 && <> • মোট টাকা: {taka(faraiz.amt)}</>}
+                মৃত ব্যক্তি: {faraiz.meta.deceasedLabel} • ওয়ারিশ: {faraiz.meta.heirsLabel}
+                {faraiz.totalShot > 0 && <> • জমি: {faraiz.meta.totalLandLabel} = {bn(faraiz.report.totalShotangsho, 3)} শতাংশ ({bn(faraiz.report.totalKatha, 3)} কাঠা)</>}
+                {faraiz.gold > 0 && <> • সোনা: {bn(faraiz.gold, 3)} ভরি</>}
+                {faraiz.silver > 0 && <> • রুপা: {bn(faraiz.silver, 3)} ভরি</>}
+                {faraiz.amt > 0 && <> • টাকা: {taka(faraiz.amt)}</>}
               </p>
               <div className="rd-tools-report-scroll">
                 <table>
                   <thead>
                     <tr>
-                      <th>ওয়ারিশ</th>
-                      <th>অংশ</th>
-                      <th>শতকরা</th>
-                      <th>জমি (শতাংশ)</th>
-                      <th>জমি (কাঠা)</th>
+                      <th>ওয়ারিশ</th><th>অংশ</th><th>শতকরা</th>
+                      {faraiz.totalShot > 0 && <th>জমি (শতাংশ)</th>}
+                      {faraiz.gold > 0 && <th>সোনা (ভরি)</th>}
+                      {faraiz.silver > 0 && <th>রুপা (ভরি)</th>}
                       {faraiz.amt > 0 && <th>টাকা</th>}
                     </tr>
                   </thead>
                   <tbody>
                     {faraiz.report.rows.map((r) => (
-                      <tr key={r.label}>
+                      <tr key={r.key}>
                         <td>
                           {r.label}
-                          {r.count > 1 && (
+                          {r.detail ? (
+                            <small>{r.detail}</small>
+                          ) : r.count > 1 ? (
                             <small>
-                              প্রত্যেকে {bn(r.shareEach * 100)}% •{" "}
-                              {bn(r.landShotangshoEach, 3)} শতাংশ
-                              {faraiz.amt > 0 && r.moneyEach
-                                ? ` • ${taka(r.moneyEach)}`
-                                : ""}
+                              প্রত্যেকে {bn(r.shareEach * 100)}%
+                              {faraiz.totalShot > 0 && <> • {bn(r.landShotangshoEach, 3)} শতাংশ</>}
+                              {faraiz.gold > 0 && <> • {bn(r.goldVoriEach, 3)} ভরি সোনা</>}
+                              {faraiz.silver > 0 && <> • {bn(r.silverVoriEach, 3)} ভরি রুপা</>}
+                              {faraiz.amt > 0 && r.moneyEach ? <> • {taka(r.moneyEach)}</> : null}
                             </small>
-                          )}
+                          ) : null}
                         </td>
                         <td>{r.fraction}</td>
                         <td>{bn(r.percent)}%</td>
-                        <td>{bn(r.landShotangsho, 3)}</td>
-                        <td>{bn(r.landKatha, 3)}</td>
+                        {faraiz.totalShot > 0 && (
+                          <td>{bn(r.landShotangsho, 3)}<small>({bn(r.landKatha, 3)} কাঠা)</small></td>
+                        )}
+                        {faraiz.gold > 0 && <td>{bn(r.goldVori, 3)}</td>}
+                        {faraiz.silver > 0 && <td>{bn(r.silverVori, 3)}</td>}
                         {faraiz.amt > 0 && <td>{taka(r.money || 0)}</td>}
                       </tr>
                     ))}
@@ -931,47 +885,41 @@ export default function Tools() {
                       <td>মোট</td>
                       <td>{faraiz.report.allocated >= 0.999999 ? "১" : "—"}</td>
                       <td>{bn(faraiz.report.allocated * 100)}%</td>
-                      <td>
-                        {bn(
-                          faraiz.report.totalShotangsho *
-                            faraiz.report.allocated,
-                          3,
-                        )}
-                      </td>
-                      <td>
-                        {bn(
-                          faraiz.report.totalKatha * faraiz.report.allocated,
-                          3,
-                        )}
-                      </td>
-                      {faraiz.amt > 0 && (
-                        <td>{taka(faraiz.amt * faraiz.report.allocated)}</td>
-                      )}
+                      {faraiz.totalShot > 0 && <td>{bn(faraiz.report.totalShotangsho * faraiz.report.allocated, 3)}</td>}
+                      {faraiz.gold > 0 && <td>{bn(faraiz.gold * faraiz.report.allocated, 3)}</td>}
+                      {faraiz.silver > 0 && <td>{bn(faraiz.silver * faraiz.report.allocated, 3)}</td>}
+                      {faraiz.amt > 0 && <td>{taka(faraiz.amt * faraiz.report.allocated)}</td>}
                     </tr>
                   </tbody>
                 </table>
               </div>
+              <FaraizPie rows={faraiz.report.rows} light />
+              <h4>হিসাবের ধাপ</h4>
+              <ol className="rd-tools-report-steps">
+                {faraiz.report.steps.map((s, i) => <li key={i}>{s}</li>)}
+              </ol>
               <h4>অংশের নিয়ম ও ব্যাখ্যা</h4>
               <ul>
                 {faraiz.report.rows.map((r) => (
-                  <li key={r.label}>
-                    <b>{r.label}:</b> {r.rule}
-                  </li>
+                  <li key={r.key}><b>{r.label}:</b> {r.rule}</li>
                 ))}
               </ul>
-              {faraiz.note && (
-                <p className="rd-tools-report-note">{faraiz.note}</p>
-              )}
+              {faraiz.report.note && <p className="rd-tools-report-note">{faraiz.report.note}</p>}
               <p className="rd-tools-report-disclaimer">{FARAIZ_DISCLAIMER}</p>
+              <div className="rd-tools-signature">
+                <span>advprince.com-এর ফ্রি আইনি টুলস থেকে তৈরি</span>
+                <div>
+                  <b>Adv Shamiul Islam Prince</b>
+                  <small>Shamiul Islam &amp; Associates</small>
+                </div>
+              </div>
             </div>
           )}
 
           {tool === "ni" && (
             <div className="rd-tools-grid">
               <div>
-                <label className="rd-tools-label" htmlFor="chequeDate">
-                  চেকের তারিখ
-                </label>
+                <label className="rd-tools-label" htmlFor="chequeDate">চেকের তারিখ</label>
                 <input
                   id="chequeDate"
                   className="rd-tools-input"
@@ -1000,9 +948,9 @@ export default function Tools() {
                   onChange={(e) => setNoticeReceipt(e.target.value)}
                 />
                 <div className="rd-tools-note">
-                  Negotiable Instruments Act 1881, ধারা ১৩৮ ও ১৪১: চেক উপস্থাপন
-                  ৬ মাসের মধ্যে, নোটিশ ডিজঅনারের খবরের ৩০ দিনের মধ্যে, পরিশোধ
-                  নোটিশ প্রাপ্তির ৩০ দিনের মধ্যে, মামলা এরপর ১ মাসের মধ্যে।
+                  Negotiable Instruments Act 1881, ধারা ১৩৮ ও ১৪১: চেক উপস্থাপন ৬ মাসের
+                  মধ্যে, নোটিশ ডিজঅনারের খবরের ৩০ দিনের মধ্যে, পরিশোধ নোটিশ প্রাপ্তির
+                  ৩০ দিনের মধ্যে, মামলা এরপর ১ মাসের মধ্যে।
                 </div>
               </div>
               <div className="rd-tools-result">
@@ -1013,36 +961,31 @@ export default function Tools() {
                       <div>
                         <b>চেক উপস্থাপনের শেষ তারিখ</b>
                         <br />
-                        {fmtDate(ni.presentBy)}{" "}
-                        <small>(চেকের তারিখের ৬ মাস)</small>
+                        {fmtDate(ni.presentBy)} <small>(চেকের তারিখের ৬ মাস)</small>
                       </div>
                       <div>
                         <b>লিগ্যাল নোটিশ পাঠানোর শেষ তারিখ</b>
                         <br />
-                        {fmtDate(ni.noticeBy)}{" "}
-                        <small>(ডিজঅনারের খবরের ৩০ দিন)</small>
+                        {fmtDate(ni.noticeBy)} <small>(ডিজঅনারের খবরের ৩০ দিন)</small>
                       </div>
                       {ni.payBy && ni.fileBy ? (
                         <>
                           <div>
                             <b>টাকা পরিশোধের শেষ তারিখ</b>
                             <br />
-                            {fmtDate(ni.payBy)}{" "}
-                            <small>(নোটিশ প্রাপ্তির ৩০ দিন)</small>
+                            {fmtDate(ni.payBy)} <small>(নোটিশ প্রাপ্তির ৩০ দিন)</small>
                           </div>
                           <div>
                             <b>মামলা দায়েরের শেষ তারিখ</b>
                             <br />
-                            {fmtDate(ni.fileBy)}{" "}
-                            <small>(কারণ উদ্ভবের ১ মাসের মধ্যে)</small>
+                            {fmtDate(ni.fileBy)} <small>(কারণ উদ্ভবের ১ মাসের মধ্যে)</small>
                           </div>
                         </>
                       ) : (
                         <div>
                           <b>পরের ধাপ</b>
                           <br />
-                          নোটিশ প্রাপ্তির তারিখ জানলে পরিশোধ ও মামলার ডেডলাইন
-                          দেখানো হবে।
+                          নোটিশ প্রাপ্তির তারিখ জানলে পরিশোধ ও মামলার ডেডলাইন দেখানো হবে।
                         </div>
                       )}
                     </div>
@@ -1060,11 +1003,7 @@ export default function Tools() {
 
           {tool === "marriage" && (
             <>
-              <div
-                className="rd-tools-modes"
-                role="tablist"
-                aria-label="নিবন্ধনের ধরন"
-              >
+              <div className="rd-tools-modes" role="tablist" aria-label="নিবন্ধনের ধরন">
                 <button
                   type="button"
                   role="tab"
@@ -1119,17 +1058,17 @@ export default function Tools() {
                       <>
                         নিবন্ধন ফির সরকারি হার (Muslim Marriages and Divorces
                         (Registration) Rules 2009, ডিসেম্বর ২০২২ সংশোধনী): ৫ লাখ
-                        টাকা পর্যন্ত প্রতি ১,০০০ টাকায় ১৪ টাকা, এরপর প্রতি
-                        অতিরিক্ত লাখে ১০০ টাকা, সর্বনিম্ন ২০০ টাকা। ভগ্নাংশ
-                        পূর্ণ ধরা হয়। এর সঙ্গে কাজির যাতায়াত প্রতি কিলোমিটারে
-                        ২৫ টাকা ও বিবিধ খরচ ৫০ টাকা যোগ করা হয়েছে।
+                        টাকা পর্যন্ত প্রতি ১,০০০ টাকায় ১৪ টাকা, এরপর প্রতি অতিরিক্ত
+                        লাখে ১০০ টাকা, সর্বনিম্ন ২০০ টাকা। ভগ্নাংশ পূর্ণ ধরা হয়।
+                        এর সঙ্গে কাজির যাতায়াত প্রতি কিলোমিটারে ২৫ টাকা ও বিবিধ
+                        খরচ ৫০ টাকা যোগ করা হয়েছে।
                       </>
                     ) : (
                       <>
-                        তালাক নিবন্ধন ফি ১,০০০ টাকা, বিবিধ খরচ ২০০ টাকা এবং
-                        কাজির যাতায়াত প্রতি কিলোমিটারে ২৫ টাকা (সর্বনিম্ন ৫০
-                        টাকা) ধরা হয়েছে। সত্যায়িত কপি (certified copy) লাগলে
-                        অতিরিক্ত ৫০০ টাকা — এটি মোটের মধ্যে ধরা হয়নি।
+                        তালাক নিবন্ধন ফি ১,০০০ টাকা, বিবিধ খরচ ২০০ টাকা এবং কাজির
+                        যাতায়াত প্রতি কিলোমিটারে ২৫ টাকা (সর্বনিম্ন ৫০ টাকা) ধরা
+                        হয়েছে। সত্যায়িত কপি (certified copy) লাগলে অতিরিক্ত ৫০০
+                        টাকা — এটি মোটের মধ্যে ধরা হয়নি।
                       </>
                     )}
                     <br />
@@ -1155,8 +1094,7 @@ export default function Tools() {
                           </tr>
                           <tr>
                             <td>
-                              কাজির যাতায়াত ({bn(num(kaziDistance))} কিমি ×
-                              ৳২৫)
+                              কাজির যাতায়াত ({bn(num(kaziDistance))} কিমি × ৳২৫)
                             </td>
                             <td>{taka(marriage.travelFee)}</td>
                           </tr>
@@ -1174,10 +1112,7 @@ export default function Tools() {
                           </tr>
                         </tbody>
                       </table>
-                      <p>
-                        কাজির কাছ থেকে সরকারি রসিদ ও নিকাহনামার সত্যায়িত কপি
-                        নিন।
-                      </p>
+                      <p>কাজির কাছ থেকে সরকারি রসিদ ও নিকাহনামার সত্যায়িত কপি নিন।</p>
                     </>
                   ) : (
                     <>
@@ -1191,8 +1126,8 @@ export default function Tools() {
                           </tr>
                           <tr>
                             <td>
-                              কাজির যাতায়াত ({bn(num(kaziDistance))} কিমি ×
-                              ৳২৫, সর্বনিম্ন ৳৫০)
+                              কাজির যাতায়াত ({bn(num(kaziDistance))} কিমি × ৳২৫,
+                              সর্বনিম্ন ৳৫০)
                             </td>
                             <td>{taka(divorce.travelFee)}</td>
                           </tr>
@@ -1232,12 +1167,11 @@ export default function Tools() {
           <h2 className="text-2xl font-extrabold leading-snug md:text-3xl">
             আপনার বিষয়ে সরাসরি পরামর্শ দরকার?
           </h2>
-          <p className="max-w-2xl mx-auto mt-3 leading-relaxed text-white/70">
-            Shamiul Islam &amp; Associates — Room B15, Nahar Complex, 25/1 Court
-            House Street, Dhaka-1100
+          <p className="mx-auto mt-3 max-w-2xl leading-relaxed text-white/70">
+            Shamiul Islam &amp; Associates — Room B15, Nahar Complex, 25/1 Court House
+            Street, Dhaka-1100
             <br />
-            এই টুলগুলোর ফলাফল সাধারণ তথ্যের জন্য; নির্দিষ্ট মামলায় আইনি
-            পরামর্শের বিকল্প নয়।
+            এই টুলগুলোর ফলাফল সাধারণ তথ্যের জন্য; নির্দিষ্ট মামলায় আইনি পরামর্শের বিকল্প নয়।
           </p>
           <a
             href="https://wa.me/8801711602369"
