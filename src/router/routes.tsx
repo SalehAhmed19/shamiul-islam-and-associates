@@ -16,6 +16,7 @@ const Blog = lazy(() => import("../pages/BlogsPage/Blog"));
 const NewsUpdate = lazy(() => import("../pages/NewsUpdates/NewsUpdatePage"));
 const NewsDetail = lazy(() => import("../pages/NewsUpdates/News"));
 const Contact = lazy(() => import("../pages/ContactPage/Contact"));
+const Tools = lazy(() => import("../pages/ToolsPage/Tools"));
 
 /*
  * Admin (src/dashboard) — lazy-loaded so TipTap etc. never enter the
@@ -26,7 +27,9 @@ const BlogsManagement = lazy(() => import("@/dashboard/BlogsManagement"));
 const BlogEditor = lazy(() => import("@/dashboard/BlogEditor"));
 const NewsManagement = lazy(() => import("@/dashboard/NewsManagement"));
 const NewsEditor = lazy(() => import("@/dashboard/NewsEditor"));
-const AssociateManagement = lazy(() => import("@/dashboard/AssociateManagement"));
+const AssociateManagement = lazy(
+  () => import("@/dashboard/AssociateManagement"),
+);
 const Messages = lazy(() => import("@/dashboard/Messages"));
 const Stats = lazy(() => import("@/dashboard/Stats"));
 
@@ -36,8 +39,12 @@ const AdminFallback = () => (
   </div>
 );
 
-const pub = (el: ReactNode) => <Suspense fallback={<HomeLoading />}>{el}</Suspense>;
-const adm = (el: ReactNode) => <Suspense fallback={<AdminFallback />}>{el}</Suspense>;
+const pub = (el: ReactNode) => (
+  <Suspense fallback={<HomeLoading />}>{el}</Suspense>
+);
+const adm = (el: ReactNode) => (
+  <Suspense fallback={<AdminFallback />}>{el}</Suspense>
+);
 
 export const routes = createBrowserRouter([
   {
@@ -52,6 +59,7 @@ export const routes = createBrowserRouter([
       { path: "/news", element: pub(<NewsUpdate />) },
       { path: "/news/:slug", element: pub(<NewsDetail />) },
       { path: "/contact", element: pub(<Contact />) },
+      { path: "/tools", element: pub(<Tools />) },
     ],
   },
   {

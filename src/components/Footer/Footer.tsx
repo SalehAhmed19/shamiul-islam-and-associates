@@ -157,6 +157,7 @@ export default function Footer() {
                 { name: t("nav_about"), path: "/about" },
                 { name: t("nav_services"), path: "/services" },
                 { name: t("nav_blogs"), path: "/blogs" },
+                { name: isBn ? "আইনি টুলস" : "Legal Tools", path: "/tools" },
                 { name: t("nav_contact"), path: "/contact" },
               ].map((item) => (
                 <li key={item.path}>

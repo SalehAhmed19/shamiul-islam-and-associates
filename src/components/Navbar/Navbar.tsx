@@ -10,7 +10,8 @@ import { useTranslation } from "react-i18next";
  * Navbar — redesign restyle (navy #0b1220 / gold #dbb671, demo topbar).
  *
  * Behaviour preserved 1:1 from the original component:
- * - same routes: / /about /services /blogs /news /contact (navLinks keys)
+ * - routes: / /about /services /blogs /news /tools /contact (navLinks;
+ *   "tools" label inline bn/en, no new locale keys)
  * - same i18n keys (nav_logo, nav_*, nav_phone_number), same LanguageSwitcher
  *   on desktop + mobile, same tel: phone pill
  * - scroll state (>20px), mobile menu open/close, close on route change,
@@ -76,7 +77,18 @@ export default function Navbar() {
     };
   }, [isMobileMenuOpen]);
 
-  const navLinks = ["home", "about", "services", "blogs", "news", "contact"];
+  // "tools" label is inline bn/en (no new locale keys, like the topbar).
+  const navLinks = [
+    "home",
+    "about",
+    "services",
+    "blogs",
+    "news",
+    "tools",
+    "contact",
+  ];
+  const navLabel = (item: string) =>
+    item === "tools" ? (isBn ? "আইনি টুলস" : "Legal Tools") : t(`nav_${item}`);
   const showTopbar = !isScrolled && !isMobileMenuOpen;
 
   return (
@@ -193,11 +205,9 @@ export default function Navbar() {
                         isBn
                           ? "lg:text-[13px] xl:text-[15px] tracking-normal normal-case leading-[1.7]"
                           : "lg:text-xs xl:text-sm uppercase tracking-[0.15em]"
-                      } ${
-                        isActive ? "text-[#dbb671]" : "text-gray-200"
-                      }`}
+                      } ${isActive ? "text-[#dbb671]" : "text-gray-200"}`}
                     >
-                      {t(`nav_${item}`)}
+                      {navLabel(item)}
                     </Link>
                     {/* Active Link Underline */}
                     {isActive ? (
@@ -305,7 +315,7 @@ export default function Navbar() {
                             : "text-gray-300 hover:text-white"
                         }`}
                       >
-                        {t(`nav_${item}`)}
+                        {navLabel(item)}
                         {isActive && (
                           <span className="block w-8 h-1 mx-auto mt-2 rounded-full bg-[#dbb671]"></span>
                         )}
