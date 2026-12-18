@@ -389,3 +389,4 @@ export default function ToolBar({ editor, onInsertImageFile }: Props) {
     </div>
   );
 }
+// fix
