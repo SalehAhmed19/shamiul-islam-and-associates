@@ -1,12 +1,20 @@
 // 3D animated loading screen — pure CSS/SVG, no dependencies.
 // Drop-in replacement for the previous HomeLoading (same default export,
-// used by MainLayout for ~1s on first load).
+// used by MainLayout for ~2.4s on first load).
 const NAME = "SHAMIUL ISLAM";
 const SUB = "& ASSOCIATES";
 
-export default function LawFirmLoader() {
+export default function LawFirmLoader({
+  fadeOut = false,
+}: {
+  fadeOut?: boolean;
+}) {
   return (
-    <div className="rd-loader" role="status" aria-label="Loading">
+    <div
+      className={fadeOut ? "rd-loader rd-loader-fadeout" : "rd-loader"}
+      role="status"
+      aria-label="Loading"
+    >
       <style>{css}</style>
       <div className="rd-loader-dots" aria-hidden="true" />
       <div className="rd-loader-glow" aria-hidden="true" />
@@ -47,7 +55,7 @@ export default function LawFirmLoader() {
 
       <h1 className="rd-loader-name" aria-hidden="true">
         {NAME.split("").map((ch, i) => (
-          <span key={i} style={{ animationDelay: `${0.15 + i * 0.045}s` }}>
+          <span key={i} style={{ animationDelay: `${0.25 + i * 0.07}s` }}>
             {ch === " " ? "\u00A0" : ch}
           </span>
         ))}
@@ -69,11 +77,13 @@ export default function LawFirmLoader() {
 const css = `
 .rd-loader{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#16233d 0%,#0b1220 55%,#070d18 100%);font-family:'Anek Bangla','Hind Siliguri',system-ui,sans-serif;animation:rdLoaderIn .35s ease both}
 @keyframes rdLoaderIn{from{opacity:0}to{opacity:1}}
+@keyframes rdLoaderOut{to{opacity:0}}
+.rd-loader-fadeout{animation:rdLoaderIn .35s ease both,rdLoaderOut .35s ease 2.05s forwards}
 .rd-loader-dots{position:absolute;inset:-40px;background-image:radial-gradient(rgba(219,182,113,.16) 1.2px,transparent 1.3px);background-size:26px 26px;mask-image:radial-gradient(ellipse at center,black 30%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse at center,black 30%,transparent 75%);animation:rdDots 9s linear infinite}
 @keyframes rdDots{from{transform:translateY(0)}to{transform:translateY(26px)}}
 .rd-loader-glow{position:absolute;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(219,182,113,.20),transparent 65%);filter:blur(10px);animation:rdGlow 2.4s ease-in-out infinite}
 @keyframes rdGlow{0%,100%{transform:scale(.92);opacity:.7}50%{transform:scale(1.08);opacity:1}}
-.rd-loader-stage{position:relative;width:230px;height:230px;perspective:800px;animation:rdStageIn .7s cubic-bezier(.2,.9,.25,1.2) both}
+.rd-loader-stage{position:relative;width:230px;height:230px;perspective:800px;animation:rdStageIn .9s cubic-bezier(.2,.9,.25,1.2) both}
 @keyframes rdStageIn{from{opacity:0;transform:translateY(26px) scale(.9)}to{opacity:1;transform:none}}
 .rd-loader-ring{position:absolute;inset:14px;border-radius:50%;border:1px solid rgba(219,182,113,.35);box-shadow:0 0 34px rgba(219,182,113,.18) inset,0 0 24px rgba(219,182,113,.12)}
 .rd-loader-orbit{position:absolute;inset:0;border-radius:50%;transform-style:preserve-3d}
@@ -95,13 +105,13 @@ const css = `
 .rd-loader-shadow{position:absolute;left:50%;bottom:2px;width:120px;height:16px;margin-left:-60px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.55),transparent 70%);animation:rdShadow 2.6s ease-in-out infinite}
 @keyframes rdShadow{0%,100%{transform:scaleX(1);opacity:.8}50%{transform:scaleX(.78);opacity:.45}}
 .rd-loader-name{margin:26px 0 0;color:#fff;font-size:clamp(22px,5vw,34px);font-weight:800;letter-spacing:.22em;text-align:center}
-.rd-loader-name span{display:inline-block;opacity:0;transform:translateY(16px) rotateX(70deg);animation:rdLetter .55s cubic-bezier(.2,.9,.3,1.3) forwards}
+.rd-loader-name span{display:inline-block;opacity:0;transform:translateY(16px) rotateX(70deg);animation:rdLetter .65s cubic-bezier(.2,.9,.3,1.3) forwards}
 @keyframes rdLetter{to{opacity:1;transform:none}}
-.rd-loader-sub{margin:4px 0 0;color:#dbb671;font-size:clamp(13px,3vw,17px);font-weight:700;letter-spacing:.5em;text-indent:.5em;opacity:0;animation:rdFade .6s ease .85s forwards}
-.rd-loader-tag{margin:14px 0 0;color:rgba(255,255,255,.55);font-size:10px;letter-spacing:.32em;text-indent:.32em;text-align:center;opacity:0;animation:rdFade .6s ease 1.05s forwards}
+.rd-loader-sub{margin:4px 0 0;color:#dbb671;font-size:clamp(13px,3vw,17px);font-weight:700;letter-spacing:.5em;text-indent:.5em;opacity:0;animation:rdFade .6s ease 1.35s forwards}
+.rd-loader-tag{margin:14px 0 0;color:rgba(255,255,255,.55);font-size:10px;letter-spacing:.32em;text-indent:.32em;text-align:center;opacity:0;animation:rdFade .6s ease 1.6s forwards}
 @keyframes rdFade{to{opacity:1}}
 .rd-loader-bar{margin-top:30px;width:min(260px,64vw);height:3px;border-radius:99px;background:rgba(255,255,255,.10);overflow:hidden}
-.rd-loader-bar span{display:block;height:100%;width:42%;border-radius:99px;background:linear-gradient(90deg,transparent,#dbb671,#f3d9a4,#dbb671,transparent);box-shadow:0 0 14px rgba(219,182,113,.9);animation:rdBar 1.15s ease-in-out infinite}
-@keyframes rdBar{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
+.rd-loader-bar span{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,transparent,#dbb671,#f3d9a4,#dbb671,transparent);box-shadow:0 0 14px rgba(219,182,113,.9);animation:rdBar 2.1s cubic-bezier(.3,.7,.3,1) .1s forwards}
+@keyframes rdBar{from{width:0}to{width:100%}}
 @media (prefers-reduced-motion:reduce){.rd-loader *{animation-duration:.01s!important;animation-iteration-count:1!important}.rd-loader-name span,.rd-loader-sub,.rd-loader-tag{opacity:1;transform:none}}
 `;
