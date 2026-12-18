@@ -1,0 +1,187 @@
+/*
+ * tools.css — Tools Hub (/tools) only.
+ * Every selector is prefixed `rd-tools-` so nothing leaks into other
+ * pages or the dashboard. Imported by Tools.tsx; uses the redesign
+ * tokens (--rd-navy, --rd-gold, ...) from styles/redesign.css.
+ */
+
+.rd-tools-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-top: -42px;
+  position: relative;
+  z-index: 2;
+}
+.rd-tools-card {
+  background: #fff;
+  border: 1px solid #e8e0cd;
+  border-radius: 20px;
+  padding: 22px;
+  cursor: pointer;
+  box-shadow: 0 18px 40px rgba(11, 18, 32, 0.08);
+  transition: transform 0.25s ease, border-color 0.25s ease;
+  text-align: left;
+  font: inherit;
+  color: #16233f;
+}
+.rd-tools-card:hover,
+.rd-tools-card.rd-tools-on {
+  transform: translateY(-4px);
+  border-color: var(--rd-gold, #dbb671);
+}
+.rd-tools-card .rd-tools-icon {
+  color: var(--rd-gold-2, #c49a4a);
+}
+.rd-tools-card h3 {
+  margin: 10px 0 4px;
+  font-size: 21px;
+  font-family: var(--rd-font-head, "Anek Bangla", sans-serif);
+  line-height: 1.4;
+}
+.rd-tools-card p {
+  margin: 0;
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.rd-tools-panel {
+  background: #fff;
+  border-radius: 24px;
+  padding: 30px;
+  box-shadow: 0 18px 50px rgba(11, 18, 32, 0.07);
+  margin-top: 28px;
+}
+.rd-tools-panel h2 {
+  font-family: var(--rd-font-head, "Anek Bangla", sans-serif);
+  font-size: 28px;
+  line-height: 1.4;
+  margin: 0 0 8px;
+  color: #16233f;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rd-tools-panel h2 .rd-tools-icon {
+  color: var(--rd-gold-2, #c49a4a);
+  flex-shrink: 0;
+}
+.rd-tools-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  align-items: start;
+}
+.rd-tools-label {
+  display: block;
+  font-weight: 600;
+  margin: 14px 0 6px;
+  line-height: 1.6;
+  color: #16233f;
+}
+.rd-tools-input,
+.rd-tools-select {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1.5px solid #dbe2ef;
+  border-radius: 12px;
+  font: inherit;
+  background: #fbfcfe;
+  color: #16233f;
+}
+.rd-tools-input:focus,
+.rd-tools-select:focus {
+  outline: 2px solid var(--rd-gold, #dbb671);
+  outline-offset: 1px;
+  border-color: var(--rd-gold, #dbb671);
+}
+.rd-tools-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.rd-tools-note {
+  background: #fff8e6;
+  border: 1px solid #ecd9a8;
+  padding: 14px;
+  border-radius: 12px;
+  margin-top: 18px;
+  color: #6b5510;
+  line-height: 1.7;
+}
+.rd-tools-result {
+  background: var(--rd-navy, #0b1220);
+  color: #fff;
+  border-radius: 18px;
+  padding: 22px;
+  min-height: 180px;
+  margin-top: 14px;
+  overflow-x: auto;
+}
+.rd-tools-result h3 {
+  color: var(--rd-gold, #dbb671);
+  margin: 0 0 10px;
+  font-family: var(--rd-font-head, "Anek Bangla", sans-serif);
+  line-height: 1.5;
+}
+.rd-tools-result table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.rd-tools-result td,
+.rd-tools-result th {
+  padding: 8px 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.13);
+  text-align: left;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.rd-tools-result p {
+  line-height: 1.7;
+}
+.rd-tools-big {
+  font-size: 34px;
+  font-weight: 800;
+  color: var(--rd-gold, #dbb671);
+  line-height: 1.4;
+}
+.rd-tools-timeline {
+  border-left: 3px solid var(--rd-gold, #dbb671);
+  margin-left: 8px;
+  padding-left: 22px;
+}
+.rd-tools-timeline > div {
+  margin: 18px 0;
+  position: relative;
+  line-height: 1.7;
+}
+.rd-tools-timeline > div::before {
+  content: "";
+  position: absolute;
+  left: -31px;
+  top: 5px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--rd-gold, #dbb671);
+}
+
+@media (max-width: 850px) {
+  .rd-tools-cards {
+    grid-template-columns: 1fr 1fr;
+  }
+  .rd-tools-grid {
+    grid-template-columns: 1fr;
+  }
+  .rd-tools-panel {
+    padding: 20px;
+  }
+}
+@media (max-width: 480px) {
+  .rd-tools-cards {
+    grid-template-columns: 1fr;
+  }
+  .rd-tools-row {
+    grid-template-columns: 1fr;
+  }
+}
