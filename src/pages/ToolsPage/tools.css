@@ -185,3 +185,138 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Faraiz detailed report + downloads */
+.rd-tools-downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+.rd-tools-dl {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1.5px solid var(--rd-gold, #dbb671);
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  padding: 10px 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  line-height: 1.5;
+}
+.rd-tools-dl:hover { background: rgba(219, 182, 113, 0.15); }
+.rd-tools-dl-gold {
+  background: var(--rd-gold, #dbb671);
+  color: var(--rd-navy, #0b1220);
+}
+.rd-tools-dl-gold:hover { background: #e6c98c; }
+.rd-tools-report {
+  margin-top: 28px;
+  border: 1px solid #e8e0cd;
+  border-radius: 20px;
+  padding: 26px;
+  background: #fffdf8;
+  color: #16233f;
+}
+.rd-tools-report-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--rd-navy, #0b1220);
+  color: #fff;
+  border-radius: 14px;
+  padding: 16px 20px;
+  line-height: 1.6;
+}
+.rd-tools-report-head b {
+  display: block;
+  font-family: var(--rd-font-head, "Anek Bangla", sans-serif);
+  font-size: 20px;
+}
+.rd-tools-report-head span { color: var(--rd-gold, #dbb671); font-size: 14px; }
+.rd-tools-report h3 {
+  font-family: var(--rd-font-head, "Anek Bangla", sans-serif);
+  font-size: 26px;
+  margin: 20px 0 6px;
+  line-height: 1.5;
+}
+.rd-tools-report h4 {
+  font-family: var(--rd-font-head, "Anek Bangla", sans-serif);
+  font-size: 20px;
+  margin: 22px 0 8px;
+  line-height: 1.5;
+}
+.rd-tools-report-summary { line-height: 1.8; color: #334155; }
+.rd-tools-report-scroll { overflow-x: auto; }
+.rd-tools-report table { width: 100%; border-collapse: collapse; min-width: 560px; }
+.rd-tools-report th {
+  background: var(--rd-navy, #0b1220);
+  color: var(--rd-gold, #dbb671);
+  text-align: left;
+  padding: 10px;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.rd-tools-report td {
+  padding: 10px;
+  border-bottom: 1px solid #e8e0cd;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.rd-tools-report td small { display: block; color: #64748b; white-space: normal; }
+.rd-tools-report-total td { background: #f3e9d2; font-weight: 700; }
+.rd-tools-report ul { margin: 0; padding-left: 20px; line-height: 1.9; }
+.rd-tools-report-note {
+  background: #fff8e6;
+  border: 1px solid #ecd9a8;
+  color: #6b5510;
+  border-radius: 12px;
+  padding: 12px 16px;
+  line-height: 1.8;
+}
+.rd-tools-report-disclaimer {
+  background: #fdf2f2;
+  border: 1px solid #f0c9c9;
+  color: #7a2e2e;
+  border-radius: 12px;
+  padding: 12px 16px;
+  line-height: 1.8;
+  font-size: 15px;
+}
+
+/* Land shape mode */
+.rd-tools-modes {
+  display: inline-flex;
+  gap: 6px;
+  background: #f1ead9;
+  border-radius: 99px;
+  padding: 5px;
+  margin: 6px 0 8px;
+  flex-wrap: wrap;
+}
+.rd-tools-modes button {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  color: #5b6b84;
+  padding: 8px 18px;
+  border-radius: 99px;
+  cursor: pointer;
+  line-height: 1.5;
+}
+.rd-tools-modes button.rd-tools-mode-on {
+  background: var(--rd-navy, #0b1220);
+  color: var(--rd-gold, #dbb671);
+}
+.rd-tools-diagram {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  margin: 14px auto 4px;
+}

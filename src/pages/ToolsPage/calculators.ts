@@ -208,3 +208,307 @@ export function marriageFeeBreakdown(denmohor: number): {
   const extraPart = d > 500000 ? Math.ceil((d - 500000) / 100000) * 100 : 0;
   return { total: marriageFee(d), firstPart, extraPart };
 }
+
+/* ------------------------------------------------------------------ */
+/* 2b) Faraiz detailed report rows                                     */
+/* ------------------------------------------------------------------ */
+
+export interface FaraizReportRow {
+  label: string;
+  count: number;
+  /** total share for this heir group (0..1) */
+  share: number;
+  /** share per person (== share when count is 1) */
+  shareEach: number;
+  /** group share as a simple fraction, Bangla digits, e.g. "১৩/২৪" */
+  fraction: string;
+  percent: number;
+  landShotangsho: number;
+  landKatha: number;
+  landShotangshoEach: number;
+  money?: number;
+  moneyEach?: number;
+  /** why this heir gets this share (fixed Qur'anic / residuary / adjusted) */
+  rule: string;
+}
+
+export interface FaraizReport {
+  rows: FaraizReportRow[];
+  note: string;
+  totalShotangsho: number;
+  totalKatha: number;
+  amount: number;
+  /** sum of group shares; 1 unless part is unallocated in this model */
+  allocated: number;
+}
+
+const BN_DIGITS = "০১২৩৪৫৬৭৮৯";
+export function toBnDigits(s: string | number): string {
+  return String(s).replace(/[0-9]/g, (d) => BN_DIGITS[Number(d)]);
+}
+
+/** Best rational approximation (continued fractions), Bangla digits. */
+export function shareFraction(share: number, maxDenominator = 10000): string {
+  if (!Number.isFinite(share) || share <= 0) return "০";
+  if (share >= 1) return "১";
+  let [h1, h2, k1, k2] = [1, 0, 0, 1];
+  let x = share;
+  for (let i = 0; i < 64; i++) {
+    const a = Math.floor(x);
+    const h = a * h1 + h2;
+    const k = a * k1 + k2;
+    if (k > maxDenominator) break;
+    [h1, h2, k1, k2] = [h, h1, k, k1];
+    if (Math.abs(share - h1 / k1) < 1e-12) break;
+    const frac = x - a;
+    if (frac < 1e-12) break;
+    x = 1 / frac;
+  }
+  return k1 === 1 ? toBnDigits(h1) : `${toBnDigits(h1)}/${toBnDigits(k1)}`;
+}
+
+const FIXED = "কুরআন-নির্ধারিত নির্দিষ্ট অংশ (ফারয)";
+const RESIDUARY = "অবশিষ্টাংশী (আসাবা) হিসেবে নির্দিষ্ট অংশ বণ্টনের পর অবশিষ্ট অংশ";
+
+/**
+ * Detailed faraiz report: one row per heir group with fraction, percent,
+ * land (shotangsho/katha), money and the rule behind the share.
+ * `totalShotangsho` is the estate land already converted to shotangsho;
+ * `amount` is the optional estate money (0 = omit money column).
+ */
+export function faraizReport(
+  o: FaraizInput,
+  totalShotangsho: number,
+  amount = 0,
+): FaraizReport {
+  const { shares, note } = faraizShares(o);
+  const children = o.sons + o.daughters > 0;
+  const aul = note.includes("আউল");
+  const radd = note.includes("রাদ্দ");
+  const land = Number.isFinite(totalShotangsho) ? Math.max(0, totalShotangsho) : 0;
+  const money = Number.isFinite(amount) ? Math.max(0, amount) : 0;
+
+  const adjust = (base: string, isSpouse = false) =>
+    aul
+      ? `${base}; আউলের কারণে আনুপাতিকভাবে কমেছে`
+      : radd && !isSpouse
+        ? `${base}; রাদ্দে অবশিষ্ট অংশ থেকে আনুপাতিকভাবে বেড়েছে`
+        : base;
+
+  const rows: FaraizReportRow[] = [];
+  const push = (
+    label: string,
+    count: number,
+    share: number | undefined,
+    rule: string,
+  ) => {
+    if (!share || share <= 0) return;
+    const each = share / Math.max(1, count);
+    rows.push({
+      label,
+      count,
+      share,
+      shareEach: each,
+      fraction: shareFraction(share),
+      percent: share * 100,
+      landShotangsho: land * share,
+      landKatha: shotangshoToKatha(land * share),
+      landShotangshoEach: land * each,
+      money: money > 0 ? money * share : undefined,
+      moneyEach: money > 0 ? money * each : undefined,
+      rule,
+    });
+  };
+
+  if (o.spouse) {
+    const wife = o.deceased === "male";
+    const base = wife
+      ? children
+        ? "সন্তান থাকায় স্ত্রীর নির্দিষ্ট অংশ ১/৮"
+        : "সন্তান না থাকায় স্ত্রীর নির্দিষ্ট অংশ ১/৪"
+      : children
+        ? "সন্তান থাকায় স্বামীর নির্দিষ্ট অংশ ১/৪"
+        : "সন্তান না থাকায় স্বামীর নির্দিষ্ট অংশ ১/২";
+    push(wife ? "স্ত্রী" : "স্বামী", 1, shares.spouse, adjust(`${FIXED}: ${base}`, true));
+  }
+  if (o.father) {
+    const rule = o.sons
+      ? `${FIXED}: ছেলে থাকায় পিতার নির্দিষ্ট অংশ ১/৬`
+      : o.daughters
+        ? `${FIXED} ১/৬ + ${RESIDUARY} (ছেলে না থাকায় পিতা অবশিষ্টও পান)`
+        : `${RESIDUARY}: সন্তান না থাকায় পিতা অবশিষ্ট পুরোটা পান`;
+    push("পিতা", 1, shares.father, adjust(rule));
+  }
+  if (o.mother) {
+    const base = children
+      ? "সন্তান থাকায় মাতার নির্দিষ্ট অংশ ১/৬"
+      : o.spouse && o.father
+        ? "উমারিয়্যাতান: স্বামী/স্ত্রীর অংশের পর অবশিষ্টের ১/৩"
+        : "সন্তান না থাকায় মাতার নির্দিষ্ট অংশ ১/৩";
+    push("মাতা", 1, shares.mother, adjust(`${FIXED}: ${base}`));
+  }
+  if (o.sons) {
+    const rule = `${RESIDUARY}; ছেলে ও মেয়ের মধ্যে ২:১ অনুপাতে (ছেলে মেয়ের দ্বিগুণ)`;
+    push(`ছেলে × ${toBnDigits(o.sons)}`, o.sons, (shares.sonEach || 0) * o.sons, rule);
+    if (o.daughters) {
+      push(
+        `মেয়ে × ${toBnDigits(o.daughters)}`,
+        o.daughters,
+        (shares.daughterEach || 0) * o.daughters,
+        `${RESIDUARY}; ভাইয়ের সঙ্গে ২:১ অনুপাতে (মেয়ে ছেলের অর্ধেক)`,
+      );
+    }
+  } else if (o.daughters) {
+    const base =
+      o.daughters === 1
+        ? "ছেলে না থাকায় একমাত্র মেয়ের নির্দিষ্ট অংশ ১/২"
+        : "ছেলে না থাকায় দুই বা ততোধিক মেয়ের মোট নির্দিষ্ট অংশ ২/৩";
+    push(
+      `মেয়ে × ${toBnDigits(o.daughters)}`,
+      o.daughters,
+      shares.daughters,
+      adjust(`${FIXED}: ${base}`),
+    );
+  }
+  push(
+    "অবণ্টিত অবশিষ্ট",
+    1,
+    shares.unallocated,
+    "এই সরলীকৃত হিসাবে এই অংশের ওয়ারিশ নেই — অন্য ওয়ারিশ/বাইতুল মালের বিধান প্রযোজ্য হতে পারে",
+  );
+
+  return {
+    rows,
+    note,
+    totalShotangsho: land,
+    totalKatha: shotangshoToKatha(land),
+    amount: money,
+    allocated: rows.reduce((a, r) => a + r.share, 0),
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* 1b) Land area by shape (measurements in feet or metres)             */
+/* ------------------------------------------------------------------ */
+
+export type ShapeId =
+  | "rectangle"
+  | "triangleBase"
+  | "triangleSides"
+  | "quadrilateral"
+  | "trapezoid"
+  | "circle";
+
+export type LengthUnit = "ft" | "m";
+
+/** 1 metre = 3.28084 feet (exact: 1 ft = 0.3048 m) */
+export const FEET_PER_METRE = 1 / 0.3048;
+
+export interface ShapeDef {
+  id: ShapeId;
+  label: string;
+  fields: string[];
+  formula: string;
+}
+
+export const SHAPES: ShapeDef[] = [
+  {
+    id: "rectangle",
+    label: "আয়তক্ষেত্র",
+    fields: ["দৈর্ঘ্য", "প্রস্থ"],
+    formula: "ক্ষেত্রফল = দৈর্ঘ্য × প্রস্থ",
+  },
+  {
+    id: "triangleBase",
+    label: "ত্রিভুজ (ভূমি × উচ্চতা)",
+    fields: ["ভূমি", "উচ্চতা"],
+    formula: "ক্ষেত্রফল = ½ × ভূমি × উচ্চতা",
+  },
+  {
+    id: "triangleSides",
+    label: "ত্রিভুজ (৩ বাহু)",
+    fields: ["বাহু ক", "বাহু খ", "বাহু গ"],
+    formula: "হেরনের সূত্র: s = (ক+খ+গ)/2, ক্ষেত্রফল = √[s(s−ক)(s−খ)(s−গ)]",
+  },
+  {
+    id: "quadrilateral",
+    label: "চতুর্ভুজ (অনিয়মিত)",
+    fields: ["বাহু কখ", "বাহু খগ", "বাহু গঘ", "বাহু ঘক", "কর্ণ কগ"],
+    formula:
+      "কর্ণ দিয়ে দুটি ত্রিভুজে ভাগ করে হেরনের সূত্র: ত্রিভুজ (কখ, খগ, কগ) + ত্রিভুজ (গঘ, ঘক, কগ)",
+  },
+  {
+    id: "trapezoid",
+    label: "ট্রাপিজিয়াম",
+    fields: ["সমান্তরাল বাহু ১", "সমান্তরাল বাহু ২", "উচ্চতা"],
+    formula: "ক্ষেত্রফল = ½ × (সমান্তরাল বাহু দুটির যোগফল) × উচ্চতা",
+  },
+  {
+    id: "circle",
+    label: "বৃত্ত",
+    fields: ["ব্যাসার্ধ"],
+    formula: "ক্ষেত্রফল = π × ব্যাসার্ধ²",
+  },
+];
+
+/** Heron area; NaN when the three sides cannot form a triangle. */
+export function heronArea(a: number, b: number, c: number): number {
+  if (!(a > 0 && b > 0 && c > 0)) return NaN;
+  if (a + b <= c || b + c <= a || a + c <= b) return NaN;
+  const s = (a + b + c) / 2;
+  return Math.sqrt(s * (s - a) * (s - b) * (s - c));
+}
+
+export interface ShapeArea {
+  sqft: number;
+  shotangsho: number;
+  katha: number;
+  bigha: number;
+  acre: number;
+}
+
+/**
+ * Area of a plot by shape. `dims` are the measurements in `unit`
+ * (feet or metres), in the order of SHAPES[].fields.
+ * Returns null for missing/non-positive measurements or sides that
+ * cannot form the required triangle(s).
+ */
+export function shapeArea(
+  shape: ShapeId,
+  dims: number[],
+  unit: LengthUnit = "ft",
+): ShapeArea | null {
+  const f = unit === "m" ? FEET_PER_METRE : 1;
+  const d = dims.map((v) => (Number.isFinite(v) ? v * f : NaN));
+  if (d.some((v) => !(v > 0))) return null;
+  let sqft: number;
+  switch (shape) {
+    case "rectangle":
+      sqft = d[0] * d[1];
+      break;
+    case "triangleBase":
+      sqft = 0.5 * d[0] * d[1];
+      break;
+    case "triangleSides":
+      sqft = heronArea(d[0], d[1], d[2]);
+      break;
+    case "quadrilateral":
+      sqft = heronArea(d[0], d[1], d[4]) + heronArea(d[2], d[3], d[4]);
+      break;
+    case "trapezoid":
+      sqft = 0.5 * (d[0] + d[1]) * d[2];
+      break;
+    case "circle":
+      sqft = Math.PI * d[0] * d[0];
+      break;
+  }
+  if (!Number.isFinite(sqft) || sqft <= 0) return null;
+  const all = convertLand(sqft, "sqft");
+  return {
+    sqft,
+    shotangsho: all.shotangsho,
+    katha: all.katha,
+    bigha: all.bigha,
+    acre: all.acre,
+  };
+}
