@@ -264,7 +264,7 @@ export async function renderFaraizReportCanvas(
   ctx.font = `800 34px ${HEAD_FONT}`;
   ctx.fillText("অংশের নিয়ম ও ব্যাখ্যা", PAD, y + 34);
   y += 56;
-  report.rows.forEach((r, ri) => {
+  report.rows.forEach((_r, ri) => {
     ctx.fillStyle = GOLD_DARK;
     ctx.beginPath();
     ctx.arc(PAD + 8, y + 24, 6, 0, Math.PI * 2);
