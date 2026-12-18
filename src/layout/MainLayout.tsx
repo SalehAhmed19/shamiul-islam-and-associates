@@ -35,11 +35,11 @@ export default function MainLayout() {
   // }, [location.pathname]);
 
   useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 1000);
+    const timer = setTimeout(() => setLoading(false), 2400);
     return () => clearTimeout(timer);
   }, []);
 
-  if (loading) return <HomeLoading />;
+  if (loading) return <HomeLoading fadeOut />;
 
   // নিশ্চিত করুন ফোন নাম্বার একটি স্ট্রিং
   const phoneNumber = String(import.meta.env.VITE_PHONE_NUMBER || "");
