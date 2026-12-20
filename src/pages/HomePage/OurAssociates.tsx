@@ -7,11 +7,50 @@ import SectionHeading from "@/components/redesign/SectionHeading";
 
 /**
  * Associates — BIG 3:4 portrait cards.
- * Data logic preserved exactly: RTK hook useGetAssociates(); while loading,
- * the static /shamiul-islam-and-associates.associates.json fallback is shown.
+ * Data: RTK hook useGetAssociates(). The static
+ * /shamiul-islam-and-associates.associates.json list is ONLY a fallback
+ * while the API list is empty; once the API returns associates, that list
+ * REPLACES the static one (never merged with it). Either list is deduped
+ * by id and by normalised name, so the same person can never render twice
+ * (homepage previously showed 11 cards with 3 names duplicated).
  * First associate (principal) is featured large, the rest in a grid.
  * sliceNumber prop preserved (used by other pages).
  */
+
+function associateId(associate: AssociatesInterface): string {
+  const raw = associate._id as unknown;
+  if (typeof raw === "string") return raw.trim();
+  // Static JSON exported from MongoDB has _id: { $oid: "..." }.
+  if (raw && typeof raw === "object" && "$oid" in raw) {
+    return String((raw as { $oid: unknown }).$oid).trim();
+  }
+  return "";
+}
+
+function normaliseName(name?: string): string {
+  return (name ?? "")
+    .toLowerCase()
+    .replace(/[.\-]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export function dedupeAssociates(
+  list: AssociatesInterface[],
+): AssociatesInterface[] {
+  const seenIds = new Set<string>();
+  const seenNames = new Set<string>();
+  return list.filter((associate) => {
+    const id = associateId(associate);
+    const name = normaliseName(associate.name);
+    if ((id && seenIds.has(id)) || (name && seenNames.has(name))) {
+      return false;
+    }
+    if (id) seenIds.add(id);
+    if (name) seenNames.add(name);
+    return true;
+  });
+}
 
 function PortraitCard({
   associate,
@@ -72,7 +111,7 @@ export default function OurAssociates({
   sliceNumber?: number;
 }) {
   const { t, i18n } = useTranslation();
-  const { associates, loading } = useGetAssociates();
+  const { associates } = useGetAssociates();
   const [staticAssociate, setStaticAssociate] = useState<AssociatesInterface[]>([]);
 
   useEffect(() => {
@@ -82,7 +121,12 @@ export default function OurAssociates({
       .catch(() => setStaticAssociate([]));
   }, []);
 
-  const list: AssociatesInterface[] = loading ? staticAssociate : associates;
+  // API list replaces the static fallback — never merge the two.
+  // `loading` alone is not the switch: it flips false before/after data
+  // arrives in some paths, which is how static + API cards mixed.
+  const list = dedupeAssociates(
+    associates.length > 0 ? associates : staticAssociate,
+  );
   const rest = list.slice(1, sliceNumber ? sliceNumber : list.length);
 
   return (
@@ -118,7 +162,7 @@ export default function OurAssociates({
             {rest.length > 0 && (
               <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:gap-10">
                 {rest.map((associate, index) => (
-                  <Reveal key={associate._id ?? `${associate.name}-${index}`}>
+                  <Reveal key={associateId(associate) || `${associate.name}-${index}`}>
                     <PortraitCard associate={associate} />
                   </Reveal>
                 ))}
