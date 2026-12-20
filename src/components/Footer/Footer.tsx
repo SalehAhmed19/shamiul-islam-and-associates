@@ -26,7 +26,7 @@ import { useTranslation } from "react-i18next";
  *   same footerVariants whileInView animation and bg image.
  *
  * Note: the second phone line keeps the original href exactly as found
- * (displayed "+880 1717 260 765" linking to tel:+8801711602369) — flagged
+ * (displayed "01717 260 765" linking to tel:+8801711602369) — flagged
  * for the parent to fix deliberately if desired.
  */
 export default function Footer() {
@@ -187,7 +187,7 @@ export default function Footer() {
                   href="tel:+8801711602369"
                   className="hover:text-[#dbb671] transition-colors"
                 >
-                  +880 1711 602 369
+                  01711 602 369
                 </a>
               </p>
               <p className="font-semibold tracking-wider text-white">
@@ -195,7 +195,7 @@ export default function Footer() {
                   href="tel:+8801711602369"
                   className="hover:text-[#dbb671] transition-colors"
                 >
-                  +880 1717 260 765
+                  01717 260 765
                 </a>
               </p>
               <p>
