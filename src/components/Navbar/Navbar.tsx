@@ -78,15 +78,7 @@ export default function Navbar() {
   }, [isMobileMenuOpen]);
 
   // "tools" label is inline bn/en (no new locale keys, like the topbar).
-  const navLinks = [
-    "home",
-    "about",
-    "services",
-    "blogs",
-    "news",
-    "tools",
-    "contact",
-  ];
+  const navLinks = ["home", "about", "services", "blogs", "news", "tools", "contact"];
   const navLabel = (item: string) =>
     item === "tools" ? (isBn ? "আইনি টুলস" : "Legal Tools") : t(`nav_${item}`);
   const showTopbar = !isScrolled && !isMobileMenuOpen;
@@ -116,7 +108,7 @@ export default function Navbar() {
             <span>
               {isBn ? "ফোন: " : "Phone: "}
               <a href="tel:+8801711602369">
-                <b>{t("nav_phone_number")}</b>
+                <b>{t("nav_phone_number").replace(/^\+?88\s?/, "")}</b>
               </a>
             </span>
             <span aria-hidden="true" className="text-[#dbb671]/60">
@@ -173,15 +165,10 @@ export default function Navbar() {
                 {t("nav_logo")}
               </span>
               <span
-                className={`hidden sm:block font-semibold text-[#dbb671] whitespace-nowrap ${
-                  isBn
-                    ? "text-[10px] xl:text-[11px] tracking-normal normal-case leading-[1.7]"
-                    : "text-[9px] xl:text-[10px] tracking-[0.22em] uppercase"
-                }`}
+                lang="en"
+                className="mt-0.5 font-semibold whitespace-nowrap text-[#dbb671] text-[8px] sm:text-[9px] xl:text-[10px] tracking-[0.18em] uppercase leading-tight"
               >
-                {isBn
-                  ? "আইনজীবী · বাংলাদেশ সুপ্রিম কোর্ট"
-                  : "Advocate · Supreme Court of Bangladesh"}
+                Promising Law Firm in Bangladesh
               </span>
             </span>
           </Link>
@@ -205,7 +192,9 @@ export default function Navbar() {
                         isBn
                           ? "lg:text-[13px] xl:text-[15px] tracking-normal normal-case leading-[1.7]"
                           : "lg:text-xs xl:text-sm uppercase tracking-[0.15em]"
-                      } ${isActive ? "text-[#dbb671]" : "text-gray-200"}`}
+                      } ${
+                        isActive ? "text-[#dbb671]" : "text-gray-200"
+                      }`}
                     >
                       {navLabel(item)}
                     </Link>
@@ -249,7 +238,7 @@ export default function Navbar() {
                     : "lg:text-[10px] xl:text-xs tracking-widest uppercase"
                 }`}
               >
-                {t("nav_phone_number")}
+                {t("nav_phone_number").replace(/^\+?88\s?/, "")}
               </span>
             </a>
             <LanguageSwitcher />
@@ -343,7 +332,7 @@ export default function Navbar() {
                         : "text-sm tracking-widest uppercase sm:text-base"
                     }`}
                   >
-                    {t("nav_phone_number")}
+                    {t("nav_phone_number").replace(/^\+?88\s?/, "")}
                   </span>
                 </a>
 
